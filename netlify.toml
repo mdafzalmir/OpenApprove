@@ -1,0 +1,10 @@
+# Netlify build settings. The Next.js runtime adapter is detected automatically.
+[build]
+  # Runs committed Payload migrations (DATABASE_MIGRATE_URL), then `next build`.
+  command = "pnpm run ci"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  PNPM_VERSION = "11"
+  NODE_OPTIONS = "--no-deprecation"
