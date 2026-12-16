@@ -19,6 +19,7 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload migrate:create",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload run scripts/seed.ts",
+    "quickstart": "node scripts/quickstart.mjs",
     "ci": "pnpm migrate && pnpm build"
   },
   "engines": {

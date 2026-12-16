@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react'
 import type { Metadata } from 'next'
 
+import { CalendarLoader } from '@/components/manage/tabs/loaders'
 import { TabScaffold, type SearchParams } from '@/components/workspace/tab-scaffold'
 
 export const metadata: Metadata = { title: 'Calendar' }
@@ -12,13 +13,13 @@ export default function CalendarPage({ searchParams }: { searchParams: SearchPar
       searchParams={searchParams}
       needsClient
       title="Calendar"
-      description={(v) =>
-        v.session.role === 'client' ? 'What is planned for your pages.' : `Content plan for ${v.selectedClient?.name}.`
-      }
       empty={{
         icon: CalendarDays,
         title: 'No content planned yet',
         description: 'Planned posts, reels, carousels and stories show up here by date.',
+      }}
+      staff={{
+        render: ({ clientId, raw }) => (clientId === null ? null : <CalendarLoader clientId={clientId} raw={raw} />),
       }}
     />
   )

@@ -36,6 +36,14 @@ export abstract class TenantRepository {
     if (relId(clientValue) !== this.ctx.clientId) throw new NotFoundError()
   }
 
+  /**
+   * Rejects a client id outside the caller's tenant (client users may only use their own).
+   * @throws NotFoundError
+   */
+  protected assertClientInScope(clientId: number): void {
+    if (this.ctx.role === 'client' && clientId !== this.ctx.clientId) throw new NotFoundError()
+  }
+
   /** Common Local API options: we have already scoped, so skip Payload access but keep the actor. */
   protected get localOptions() {
     return { overrideAccess: true as const, user: this.ctx.user }

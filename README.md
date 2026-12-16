@@ -30,7 +30,7 @@ Built with Next.js 16, Payload CMS 3, PostgreSQL (Supabase), Cloudflare R2 and T
 | 5 | Monthly metrics, "Sync Meta now" | Planned |
 | 6 | Installable app (PWA), polish | Planned |
 
-Until later phases land, workspace tabs show empty states, and every record can be created in the admin panel at `/admin`.
+Staff manage everything inside the workspace (clients, calendar, approvals, files, tasks, performance, settings) in pop-ups; the Payload admin at `/admin` is only a developer fallback.
 
 ---
 
@@ -55,55 +55,37 @@ cd smm-portal
 pnpm install
 ```
 
-### 2. Create `.env`
+### 2. Connect a database
 
-```bash
-cp .env.example .env            # macOS / Linux
-Copy-Item .env.example .env     # Windows PowerShell
-```
-
-`.env` has one `NAME=value` per line, with no quotes or commas. Never commit it.
-
-### 3. Add two secret keys
-
-Run each command and paste its output into `.env`:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"     # PAYLOAD_SECRET
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"  # ENCRYPTION_KEY
-```
-
-Keep both values fixed. Changing `PAYLOAD_SECRET` logs everyone out, and changing `ENCRYPTION_KEY` makes saved Meta tokens unreadable.
-
-### 4. Connect a database
-
-Follow **[docs/database-setup.md](docs/database-setup.md)**. In short:
+Copy `.env.example` to `.env` (or let the next step do it), then follow **[docs/database-setup.md](docs/database-setup.md)**. In short:
 
 | Option | `DATABASE_URL` | `DATABASE_MIGRATE_URL` |
 |---|---|---|
 | Supabase | Transaction pooler string, port 6543, ending with `?pgbouncer=true` | Session pooler string, port 5432 |
 | Local PostgreSQL | `postgresql://postgres:<password>@127.0.0.1:5432/smm_portal` | leave empty |
 
-### 5. Create the tables and demo data
+### 3. Run one command
 
 ```bash
-pnpm migrate
-pnpm seed
+pnpm quickstart
 ```
 
-`pnpm migrate` should print `Migrated: 20261215_185441_initial` and `Migrated: 20261215_190000_enable_rls`. `pnpm seed` is safe to run again.
+It does everything else, and only what is still missing, so it is safe to run again:
 
-### 6. Start the app
+1. Creates `.env` from `.env.example` if needed and fills in `PAYLOAD_SECRET` and `ENCRYPTION_KEY` with random values. Values you already set are never changed.
+2. Creates or updates the database tables (`pnpm migrate`).
+3. Adds demo clients with a calendar, approvals, files, tasks and numbers (`pnpm seed`). You can remove all of it later in **Settings**, and it is never added again.
+4. Starts the app at [http://localhost:3000](http://localhost:3000). Log in with a demo account below.
 
-```bash
-pnpm dev
-```
+`pnpm quickstart --no-seed` skips the demo data; `--no-start` stops before starting the server.
 
-Open [http://localhost:3000](http://localhost:3000) and log in with a demo account below.
+Keep `PAYLOAD_SECRET` and `ENCRYPTION_KEY` fixed once set. Changing `PAYLOAD_SECRET` logs everyone out, and changing `ENCRYPTION_KEY` makes saved Meta tokens unreadable.
+
+Prefer separate steps? `pnpm migrate`, then `pnpm seed` (add `--reset` to start the demo over), then `pnpm dev`.
 
 ### Demo logins
 
-Created by `pnpm seed`. Change these passwords before you show the app to anyone.
+Created by `pnpm quickstart` (or `pnpm seed`). When you are done exploring, open **Settings → Remove demo data**. The staff login is kept so you can still sign in; give it a new password before you show the app to anyone.
 
 | Role | Email | Password |
 |---|---|---|
@@ -116,7 +98,7 @@ If you skip the seeder, open `/admin` and create the first account. The first ac
 
 ### Next steps
 
-1. Set your agency name and packages in `/admin`. The [user handbook](docs/user-handbook.md#first-time-setup-staff-about-5-minutes) covers this.
+1. Set your agency name and packages in **Settings** in the workspace. The [user handbook](docs/user-handbook.md#first-time-setup-staff-about-5-minutes) covers this.
 2. Add file storage with [Cloudflare R2](docs/cloudflare-r2.md) (needed for client uploads).
 3. Save each client's [Meta token](docs/meta-graph-api.md) (needed for automatic performance numbers).
 4. [Deploy to Netlify](docs/deployment-netlify.md).
@@ -128,7 +110,7 @@ If you skip the seeder, open `/admin` and create the first account. The first ac
 | Variable | Needed | Guide |
 |---|---|---|
 | `DATABASE_URL`, `DATABASE_MIGRATE_URL` | Yes | [database-setup.md](docs/database-setup.md) |
-| `PAYLOAD_SECRET`, `ENCRYPTION_KEY` | Yes | Step 3 above |
+| `PAYLOAD_SECRET`, `ENCRYPTION_KEY` | Yes | Filled in by `pnpm quickstart` |
 | `NEXT_PUBLIC_SITE_URL` | Yes | `http://localhost:3000` locally, your real address online |
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | For uploads | [cloudflare-r2.md](docs/cloudflare-r2.md) |
 | `META_GRAPH_VERSION`, `DEMO_MODE` | Optional | [meta-graph-api.md](docs/meta-graph-api.md) |
@@ -142,7 +124,8 @@ If you skip the seeder, open `/admin` and create the first account. The first ac
 | `pnpm build` / `pnpm start` | Production build / run it |
 | `pnpm migrate` | Create or update database tables |
 | `pnpm migrate:create <name>` | New migration after changing a collection |
-| `pnpm seed` | Load demo data |
+| `pnpm quickstart` | First run: `.env` secrets, migrations, demo data, then start the app |
+| `pnpm seed` | Load demo data (`--reset` starts it over) |
 | `pnpm test` | Run unit tests once |
 | `pnpm lint` / `pnpm typecheck` | Check code style and types |
 | `pnpm generate:types` | Refresh `src/payload-types.ts` after changing collections |

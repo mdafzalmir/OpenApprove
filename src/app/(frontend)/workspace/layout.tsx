@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
 
+import { NewClientDialog } from '@/components/manage/new-client-dialog'
 import { AppSidebar } from '@/components/shell/app-sidebar'
 import { BottomNav } from '@/components/shell/bottom-nav'
 import { SessionKeepAlive } from '@/components/shell/session-keep-alive'
@@ -24,10 +25,11 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
         <AppSidebar />
         <SidebarInset className="min-w-0">
           <TopBar />
-          <div className="mx-auto w-full max-w-[1200px] px-4 pt-5 pb-28 nav:px-8 nav:pt-8 nav:pb-12">{children}</div>
+          <div className="mx-auto w-full max-w-300 px-4 pt-5 pb-28 nav:px-8 nav:pt-8 nav:pb-12">{children}</div>
         </SidebarInset>
         <BottomNav />
       </SidebarProvider>
+      {shell.session.role === 'staff' ? <NewClientDialog /> : null}
       <SessionKeepAlive />
     </WorkspaceProvider>
   )

@@ -1,5 +1,10 @@
 import type { ClientStatus, Role } from '@/lib/constants/content'
 
+import type { PackageOptionDTO } from './manage'
+
+export * from './insights'
+export * from './manage'
+
 /** Serializable view models returned by controller queries (steering 03, rule 3). */
 
 export interface SessionDTO {
@@ -40,6 +45,10 @@ export interface ShellDTO {
   clients: ClientOptionDTO[]
   /** Raw value of the remembered-client cookie (staff), resolved on both server and client. */
   rememberedClient: string | null
+  /** Packages for the "Add client" dialog. Empty for client users. */
+  packages: PackageOptionDTO[]
+  /** Today in the app time zone (`YYYY-MM-DD`), so client components never read the clock in render. */
+  today: string
   badges: {
     /** Totals across all visible clients. */
     all: BadgeCountsDTO

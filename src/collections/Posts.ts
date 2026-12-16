@@ -2,7 +2,9 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionCo
 
 import { DEFAULT_CLIENT_INSTRUCTIONS } from '@/lib/constants/app'
 import { CONTENT_TYPES, DEFAULT_PLATFORMS, PLATFORMS, PLATFORM_LABELS, POST_STATUSES } from '@/lib/constants/content'
+import { MAX_CREATIVE_LINKS } from '@/lib/constants/manage'
 import { defaultDateYmd, ymdToIso } from '@/lib/dates'
+import { isHttpUrl } from '@/lib/embeds/embed'
 import { relId, staffOnly, staffOrOwnClient } from '@/payload/access'
 import { logActivity } from '@/payload/hooks/activity'
 
@@ -135,6 +137,25 @@ export const Posts: CollectionConfig = {
       hasMany: true,
       maxRows: 20,
       admin: { description: 'Removed creatives are deleted from storage.' },
+    },
+    {
+      // Creatives hosted elsewhere (Drive, YouTube unlisted, Instagram, Vimeo...): for files
+      // over the upload limit, or already published content. Shown embedded when possible.
+      name: 'creativeLinks',
+      label: 'Creative links',
+      type: 'array',
+      maxRows: MAX_CREATIVE_LINKS,
+      fields: [
+        {
+          name: 'url',
+          type: 'text',
+          required: true,
+          maxLength: 2000,
+          validate: (value: unknown) =>
+            typeof value === 'string' && isHttpUrl(value) ? true : 'Use a full link starting with https://',
+        },
+        { name: 'label', type: 'text', maxLength: 120 },
+      ],
     },
   ],
 }

@@ -11,7 +11,7 @@ export function TopBar() {
 
   return (
     <div className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 pt-safe backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-3 px-4 nav:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-300 items-center gap-3 px-4 nav:px-8">
         <AgencyMark name={shell.settings.agencyName} compact className="nav:hidden" />
         {isStaff ? (
           <ClientSwitcher className="min-w-0 flex-1 nav:flex-none" />

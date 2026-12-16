@@ -1,9 +1,11 @@
 import type { PostStatus } from '@/lib/constants/content'
+import { todayYmd } from '@/lib/dates'
 import { resolveSelectedClientId } from '@/lib/workspace/selection'
 import type {
   AgencySettingsDTO,
   BadgeCountsDTO,
   ClientOptionDTO,
+  PackageOptionDTO,
   SessionDTO,
   ShellDTO,
   WorkspaceViewDTO,
@@ -14,6 +16,7 @@ import type { Actor } from '@/server/modules/context'
 export interface WorkspacePorts {
   settings: { get(): Promise<AgencySettingsDTO> }
   clients: { listOptions(): Promise<ClientOptionDTO[]> }
+  packages: { listOptions(): Promise<PackageOptionDTO[]> }
   posts: { countByStatusPerClient(status: PostStatus): Promise<Map<number, number>> }
   assetRequests: { countOpenPerClient(): Promise<Map<number, number>> }
 }
@@ -36,11 +39,14 @@ export class WorkspaceService {
    * Badges are returned per client; the UI picks the selected one.
    */
   async getShell(session: SessionDTO, rememberedClient: string | null): Promise<ShellDTO> {
-    const [settings, clients, approvals, requests] = await Promise.all([
+    const isStaff = this.actor.role === 'staff'
+    const [settings, clients, approvals, requests, packages] = await Promise.all([
       this.ports.settings.get(),
       this.ports.clients.listOptions(),
       this.ports.posts.countByStatusPerClient(APPROVAL_BADGE_STATUS[this.actor.role]),
       this.ports.assetRequests.countOpenPerClient(),
+      // Only staff can add clients, so only staff need the package list.
+      isStaff ? this.ports.packages.listOptions() : Promise.resolve([]),
     ])
 
     const byClient: Record<number, BadgeCountsDTO> = {}
@@ -56,8 +62,10 @@ export class WorkspaceService {
       settings,
       session,
       clients,
-      rememberedClient: this.actor.role === 'staff' ? rememberedClient : null,
+      rememberedClient: isStaff ? rememberedClient : null,
       badges: { all, byClient },
+      packages,
+      today: todayYmd(),
     }
   }
 

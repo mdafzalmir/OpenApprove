@@ -243,6 +243,13 @@ export interface Post {
    * Removed creatives are deleted from storage.
    */
   media?: (number | Media)[] | null;
+  creativeLinks?:
+    | {
+        url: string;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -592,6 +599,13 @@ export interface PostsSelect<T extends boolean = true> {
   caption?: T;
   instructions?: T;
   media?: T;
+  creativeLinks?:
+    | T
+    | {
+        url?: T;
+        label?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -775,6 +789,7 @@ export interface Setting {
   contactWhatsApp?: string | null;
   contactEmail?: string | null;
   defaultInstructions: string;
+  demoDataRemoved?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -789,6 +804,7 @@ export interface SettingsSelect<T extends boolean = true> {
   contactWhatsApp?: T;
   contactEmail?: T;
   defaultInstructions?: T;
+  demoDataRemoved?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

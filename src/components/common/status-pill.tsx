@@ -12,6 +12,17 @@ const STYLES: Record<PostStatus, string> = {
   Published: 'bg-teal text-white',
 }
 
+/** Small marker color per status (calendar dots and chip edges); always shown next to text. */
+export const STATUS_DOT: Record<PostStatus, string> = {
+  Planned: 'bg-ink/30',
+  Draft: 'bg-muted-foreground/40',
+  'In review': 'bg-amber-400',
+  Approved: 'bg-mint',
+  'Revision requested': 'bg-rose-400',
+  Scheduled: 'bg-sky-400',
+  Published: 'bg-teal',
+}
+
 interface Props {
   status: PostStatus
   /** Client users see friendlier wording ("Needs your approval"). */

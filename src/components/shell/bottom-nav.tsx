@@ -1,11 +1,13 @@
 'use client'
 
-import { Ellipsis, LogOut, ShieldCheck } from 'lucide-react'
+import { Ellipsis, LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { LinkPendingIcon } from '@/components/common/link-pending'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
+import { stayIfSameUrl } from '@/lib/workspace/same-url'
 import { logoutAction } from '@/server/controllers/auth/auth.actions'
 
 import { NavBadge } from './nav-badge'
@@ -16,7 +18,7 @@ import { useWorkspace } from './workspace-provider'
  * Fixed, h-16, z-50, padded for the iOS home indicator.
  */
 export function BottomNav() {
-  const { navItems, activeTab, badges, hrefFor, isStaff, shell } = useWorkspace()
+  const { navItems, activeTab, badges, hrefFor, shell } = useWorkspace()
   const [moreOpen, setMoreOpen] = useState(false)
 
   const primary = navItems.filter((i) => i.primary)
@@ -36,11 +38,12 @@ export function BottomNav() {
             <li key={item.key}>
               <Link
                 href={hrefFor(item.key)}
+                onClick={(e) => stayIfSameUrl(e, hrefFor(item.key))}
                 aria-current={active ? 'page' : undefined}
                 className="press flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium"
               >
                 <TabIcon active={active} count={item.badge ? badges[item.badge] : 0}>
-                  <item.icon className="size-5" aria-hidden />
+                  <LinkPendingIcon icon={item.icon} className="size-5" />
                 </TabIcon>
                 <span className={cn(active ? 'text-teal' : 'text-muted-foreground')}>{item.label}</span>
               </Link>
@@ -60,7 +63,7 @@ export function BottomNav() {
                 <span className={cn(moreActive ? 'text-teal' : 'text-muted-foreground')}>More</span>
               </button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="rounded-t-3xl border-line pb-safe">
+            <SheetContent side="bottom" className="max-h-[88svh] overflow-y-auto rounded-t-3xl border-line pb-safe">
               <SheetHeader className="pb-2">
                 <SheetTitle className="font-display text-xl text-teal">More</SheetTitle>
                 <SheetDescription>{shell.session.email}</SheetDescription>
@@ -70,30 +73,21 @@ export function BottomNav() {
                   <li key={item.key}>
                     <Link
                       href={hrefFor(item.key)}
-                      onClick={() => setMoreOpen(false)}
+                      onClick={(e) => {
+                        setMoreOpen(false)
+                        stayIfSameUrl(e, hrefFor(item.key))
+                      }}
                       className={cn(
                         'flex h-12 items-center gap-3 rounded-xl px-3 text-base',
                         activeTab === item.key ? 'bg-mint/10 font-medium text-teal' : 'hover:bg-accent',
                       )}
                     >
-                      <item.icon className="size-5" aria-hidden />
+                      <LinkPendingIcon icon={item.icon} className="size-5" />
                       <span className="flex-1">{item.label}</span>
                       <NavBadge count={item.badge ? badges[item.badge] : 0} />
                     </Link>
                   </li>
                 ))}
-                {isStaff ? (
-                  <li>
-                    <Link
-                      href="/admin"
-                      prefetch={false}
-                      className="flex h-12 items-center gap-3 rounded-xl px-3 text-base hover:bg-accent"
-                    >
-                      <ShieldCheck className="size-5" aria-hidden />
-                      Admin panel
-                    </Link>
-                  </li>
-                ) : null}
                 <li>
                   <form action={logoutAction}>
                     <button

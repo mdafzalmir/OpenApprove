@@ -22,6 +22,7 @@ function ports(visible: ClientOptionDTO[] = clients): WorkspacePorts {
       }),
     },
     clients: { listOptions: vi.fn().mockResolvedValue(visible) },
+    packages: { listOptions: vi.fn().mockResolvedValue([]) },
     posts: { countByStatusPerClient: vi.fn().mockResolvedValue(new Map([[1, 2], [2, 1]])) },
     assetRequests: { countOpenPerClient: vi.fn().mockResolvedValue(new Map([[2, 4]])) },
   }

@@ -7,6 +7,8 @@ import { COOKIES } from '@/lib/constants/app'
 import { ALL_CLIENTS, resolveSelectedClientId } from '@/lib/workspace/selection'
 import type { BadgeCountsDTO, ClientOptionDTO, ShellDTO } from '@/server/dto'
 
+import { CREATE_PARAM } from '@/hooks/use-create-param'
+
 import { NAV_ITEMS, tabFromPath, type NavItem, type TabKey } from './nav-items'
 
 interface WorkspaceContextValue {
@@ -16,8 +18,8 @@ interface WorkspaceContextValue {
   activeTab: TabKey | null
   selectedClient: ClientOptionDTO | null
   badges: BadgeCountsDTO
-  /** Link to a tab that keeps the current client selection. */
-  hrefFor: (tab: TabKey) => string
+  /** Link to a tab that keeps the current client selection; `createParam` also opens its create dialog. */
+  hrefFor: (tab: TabKey, createParam?: string) => string
   /** Switches client (null = All clients), remembers it, and stays on the current tab. */
   selectClient: (clientId: number | null) => void
   switching: boolean
@@ -55,9 +57,12 @@ export function WorkspaceProvider({ shell, children }: { shell: ShellDTO; childr
   }, [isStaff, shell.clients, shell.rememberedClient, requested])
 
   const hrefFor = useCallback(
-    (tab: TabKey) => {
-      if (!isStaff) return `/workspace/${tab}`
-      return `/workspace/${tab}?client=${selectedClient ? selectedClient.id : ALL_CLIENTS}`
+    (tab: TabKey, createParam?: string) => {
+      const params = new URLSearchParams()
+      if (isStaff) params.set('client', selectedClient ? String(selectedClient.id) : ALL_CLIENTS)
+      if (createParam) params.set(CREATE_PARAM, createParam)
+      const qs = params.toString()
+      return qs ? `/workspace/${tab}?${qs}` : `/workspace/${tab}`
     },
     [isStaff, selectedClient],
   )

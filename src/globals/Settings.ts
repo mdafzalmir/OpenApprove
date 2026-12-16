@@ -39,5 +39,12 @@ export const Settings: GlobalConfig = {
       maxLength: 1000,
       defaultValue: DEFAULT_CLIENT_INSTRUCTIONS,
     },
+    {
+      // Set once staff remove the demo data; the seeder then never adds it again.
+      name: 'demoDataRemoved',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { hidden: true },
+    },
   ],
 }
