@@ -1,6 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 
 import { ASSET_REQUEST_STATUSES } from '@/lib/constants/content'
+import { ASSET_REQUEST_ALLOW_MULTIPLE_DEFAULT } from '@/lib/constants/manage'
 import { defaultDateYmd, ymdToIso } from '@/lib/dates'
 import { staffOnly, staffOrOwnClient } from '@/payload/access'
 import { logActivity } from '@/payload/hooks/activity'
@@ -54,6 +55,13 @@ export const AssetRequests: CollectionConfig = {
       admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
     },
     { name: 'instructions', type: 'textarea', maxLength: 2000 },
+    {
+      name: 'allowMultiple',
+      type: 'checkbox',
+      label: 'Client can upload several files',
+      defaultValue: ASSET_REQUEST_ALLOW_MULTIPLE_DEFAULT,
+      admin: { description: 'Untick when you need exactly one file, such as a logo.' },
+    },
     {
       name: 'status',
       type: 'select',

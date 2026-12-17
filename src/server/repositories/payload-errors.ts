@@ -57,7 +57,9 @@ export function translatePayloadError(error: unknown): unknown {
  * Runs a bulk Payload operation (`delete`/`update` with `where`). Those collect per-document
  * failures instead of throwing, so this turns any failure into an error.
  */
-export async function guardBulk(fn: () => Promise<{ errors: ReadonlyArray<{ id?: unknown; message?: string }> }>): Promise<void> {
+export async function guardBulk(
+  fn: () => Promise<{ errors: ReadonlyArray<{ id?: unknown; message?: string }> }>,
+): Promise<void> {
   const result = await guardPayload(fn)
   if (result.errors.length > 0) {
     console.error('[repository] bulk operation failed', result.errors)

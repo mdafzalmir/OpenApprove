@@ -2,11 +2,11 @@
 
 The portal reads (never posts) a client's Page and Instagram numbers: reach, views, engagement, published count and profile visits. It needs three values per client, saved in `/admin`:
 
-| Field in `/admin` → Clients → Meta | What it is |
-|---|---|
-| Facebook Page ID | The number of the client's Facebook Page |
-| Instagram User ID | The number of the Instagram professional account linked to that Page |
-| Page access token | A long-lived token that lets the app read that Page |
+| Field in `/admin` → Clients → Meta | What it is                                                           |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| Facebook Page ID                   | The number of the client's Facebook Page                             |
+| Instagram User ID                  | The number of the Instagram professional account linked to that Page |
+| Page access token                  | A long-lived token that lets the app read that Page                  |
 
 **Optional.** Without a token, staff type monthly numbers by hand. The "Sync Meta now" button arrives in Phase 5; you can save tokens now.
 

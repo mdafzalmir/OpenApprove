@@ -53,7 +53,11 @@ export class SlidingWindowRateLimiter implements RateLimiter {
     if (entry.stamps.length >= policy.limit) {
       const oldest = entry.stamps[0] ?? now
       this.hits.set(key, entry)
-      return { allowed: false, remaining: 0, retryAfterMs: Math.max(0, oldest + policy.windowMs - now) }
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterMs: Math.max(0, oldest + policy.windowMs - now),
+      }
     }
 
     entry.stamps.push(now)

@@ -4,12 +4,21 @@ import { currentCycle, nextNeededType } from './cycle'
 
 describe('currentCycle', () => {
   it('returns the 30-day window that contains today', () => {
-    expect(currentCycle('2026-11-01', '2026-11-15')).toEqual({ from: '2026-11-01', to: '2026-11-30' })
-    expect(currentCycle('2026-11-01', '2026-12-01')).toEqual({ from: '2026-12-01', to: '2026-12-30' })
+    expect(currentCycle('2026-11-01', '2026-11-15')).toEqual({
+      from: '2026-11-01',
+      to: '2026-11-30',
+    })
+    expect(currentCycle('2026-11-01', '2026-12-01')).toEqual({
+      from: '2026-12-01',
+      to: '2026-12-30',
+    })
   })
 
   it('uses the first cycle before the start date', () => {
-    expect(currentCycle('2026-12-20', '2026-12-16')).toEqual({ from: '2026-12-20', to: '2027-01-18' })
+    expect(currentCycle('2026-12-20', '2026-12-16')).toEqual({
+      from: '2026-12-20',
+      to: '2027-01-18',
+    })
   })
 })
 

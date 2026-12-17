@@ -5,7 +5,14 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 import { LinkPendingIcon } from '@/components/common/link-pending'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { stayIfSameUrl } from '@/lib/workspace/same-url'
 import { logoutAction } from '@/server/controllers/auth/auth.actions'
@@ -29,7 +36,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white/95 pb-safe backdrop-blur-md nav:hidden"
+      className="pb-safe fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white/95 backdrop-blur-md nav:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
         {primary.map((item) => {
@@ -45,7 +52,9 @@ export function BottomNav() {
                 <TabIcon active={active} count={item.badge ? badges[item.badge] : 0}>
                   <LinkPendingIcon icon={item.icon} className="size-5" />
                 </TabIcon>
-                <span className={cn(active ? 'text-teal' : 'text-muted-foreground')}>{item.label}</span>
+                <span className={cn(active ? 'text-teal' : 'text-muted-foreground')}>
+                  {item.label}
+                </span>
               </Link>
             </li>
           )
@@ -63,7 +72,10 @@ export function BottomNav() {
                 <span className={cn(moreActive ? 'text-teal' : 'text-muted-foreground')}>More</span>
               </button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="max-h-[88svh] overflow-y-auto rounded-t-3xl border-line pb-safe">
+            <SheetContent
+              side="bottom"
+              className="pb-safe max-h-[88svh] overflow-y-auto rounded-t-3xl border-line"
+            >
               <SheetHeader className="pb-2">
                 <SheetTitle className="font-display text-xl text-teal">More</SheetTitle>
                 <SheetDescription>{shell.session.email}</SheetDescription>
@@ -79,7 +91,9 @@ export function BottomNav() {
                       }}
                       className={cn(
                         'flex h-12 items-center gap-3 rounded-xl px-3 text-base',
-                        activeTab === item.key ? 'bg-mint/10 font-medium text-teal' : 'hover:bg-accent',
+                        activeTab === item.key
+                          ? 'bg-mint/10 font-medium text-teal'
+                          : 'hover:bg-accent',
                       )}
                     >
                       <LinkPendingIcon icon={item.icon} className="size-5" />
@@ -109,7 +123,15 @@ export function BottomNav() {
 }
 
 /** Icon with the mint pill behind it when active, and a badge dot with the count. */
-function TabIcon({ active, count, children }: { active: boolean; count: number; children: React.ReactNode }) {
+function TabIcon({
+  active,
+  count,
+  children,
+}: {
+  active: boolean
+  count: number
+  children: React.ReactNode
+}) {
   return (
     <span
       className={cn(

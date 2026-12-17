@@ -13,7 +13,11 @@ export default function SettingsPage({ searchParams }: { searchParams: SearchPar
       searchParams={searchParams}
       staffOnly
       title="Settings"
-      empty={{ icon: Settings, title: 'Settings', description: 'Agency details, packages and activity.' }}
+      empty={{
+        icon: Settings,
+        title: 'Settings',
+        description: 'Agency details, packages and activity.',
+      }}
       staff={{ render: ({ raw }) => <SettingsLoader raw={raw} /> }}
     />
   )

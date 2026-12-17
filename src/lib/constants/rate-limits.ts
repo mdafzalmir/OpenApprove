@@ -20,6 +20,8 @@ export const RATE_LIMITS = {
   feedback: { limit: 10, windowMs: MINUTE },
   /** Keyed by client id. */
   metaSync: { limit: 1, windowMs: 5 * MINUTE },
+  /** Setting your own password after a reset. Keyed by user id. */
+  passwordChange: { limit: 5, windowMs: 15 * MINUTE },
 } as const satisfies Record<string, RateLimitPolicy>
 
 export type RateLimitName = keyof typeof RATE_LIMITS

@@ -16,7 +16,11 @@ const ICONS: Partial<Record<EmbedKind, React.ComponentType<{ className?: string 
   vimeo: FaVimeoV,
 }
 
-const ASPECT = { video: 'aspect-video', vertical: 'aspect-[9/16] max-h-[560px] mx-auto', square: 'aspect-square' } as const
+const ASPECT = {
+  video: 'aspect-video',
+  vertical: 'aspect-[9/16] max-h-[560px] mx-auto',
+  square: 'aspect-square',
+} as const
 
 /**
  * A creative hosted elsewhere, shown in place: a player for YouTube, Vimeo, Drive, Instagram,
@@ -44,7 +48,13 @@ export function LinkEmbed({
       {embed.src && embed.kind === 'image' ? (
         // External image chosen by staff; next/image would need every host allow-listed.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={embed.src} alt={title} loading="lazy" referrerPolicy="no-referrer" className="max-h-140 w-full bg-paper object-contain" />
+        <img
+          src={embed.src}
+          alt={title}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="max-h-140 w-full bg-paper object-contain"
+        />
       ) : embed.src && embed.kind === 'video' ? (
         <video src={embed.src} controls preload="metadata" className="max-h-140 w-full bg-black" />
       ) : embed.src ? (
@@ -82,8 +92,20 @@ export function LinkEmbed({
           </a>
         </Button>
         {onRemove ? (
-          <Button type="button" variant="ghost" size="icon-sm" className="size-9 text-muted-foreground hover:text-destructive" aria-label={`Remove link: ${title}`} onClick={onRemove} disabled={removing}>
-            {removing ? <LoaderCircle className="size-4 animate-spin text-mint" /> : <X className="size-4" />}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="size-9 text-muted-foreground hover:text-destructive"
+            aria-label={`Remove link: ${title}`}
+            onClick={onRemove}
+            disabled={removing}
+          >
+            {removing ? (
+              <LoaderCircle className="size-4 animate-spin text-mint" />
+            ) : (
+              <X className="size-4" />
+            )}
           </Button>
         ) : null}
       </figcaption>

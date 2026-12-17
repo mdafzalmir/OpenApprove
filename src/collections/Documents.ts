@@ -1,4 +1,8 @@
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+} from 'payload'
 
 import { DOCUMENT_CATEGORY } from '@/lib/constants/content'
 import { DOCUMENT_MIME_TYPES } from '@/lib/constants/uploads'
@@ -30,7 +34,8 @@ export const Documents: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'client', 'filename', 'createdAt'],
     group: 'Files',
-    description: 'Contracts, reports and strategy files shared with a client. Clients can only download.',
+    description:
+      'Contracts, reports and strategy files shared with a client. Clients can only download.',
   },
   access: {
     read: staffOrOwnClient,
@@ -58,6 +63,11 @@ export const Documents: CollectionConfig = {
       options: [{ label: 'Agency document', value: DOCUMENT_CATEGORY }],
       admin: { readOnly: true, position: 'sidebar' },
     },
-    { name: 'uploadedBy', type: 'relationship', relationTo: 'users', admin: { readOnly: true, position: 'sidebar' } },
+    {
+      name: 'uploadedBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
   ],
 }

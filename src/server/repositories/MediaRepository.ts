@@ -30,7 +30,10 @@ const toDTO = (m: Media): MediaDTO => ({
 
 /** Images and videos. Deleting a doc makes the storage plugin delete the R2 object. */
 export class MediaRepository extends TenantRepository {
-  async create(file: StoredFileInput, meta: { category: MediaCategory; assetRequestId: number | null }): Promise<MediaDTO> {
+  async create(
+    file: StoredFileInput,
+    meta: { category: MediaCategory; assetRequestId: number | null },
+  ): Promise<MediaDTO> {
     this.assertClientInScope(file.clientId)
     const doc = await guardPayload(() =>
       this.ctx.payload.create({
@@ -53,12 +56,30 @@ export class MediaRepository extends TenantRepository {
 
   async delete(id: number): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'media', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'media', id, ...this.localOptions }),
+    )
   }
 
   async deleteByClient(clientId: number): Promise<void> {
     this.assertClientInScope(clientId)
-    await guardBulk(() => this.ctx.payload.delete({ collection: 'media', where: { client: { equals: clientId } }, ...this.localOptions }))
+    await guardBulk(() =>
+      this.ctx.payload.delete({
+        collection: 'media',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
+    )
+  }
+
+  /** Files already attached to an asset request (caller's tenant only). */
+  async countForRequest(assetRequestId: number): Promise<number> {
+    const { totalDocs } = await this.ctx.payload.count({
+      collection: 'media',
+      where: this.scope({ assetRequest: { equals: assetRequestId } }),
+      ...this.localOptions,
+    })
+    return totalDocs
   }
 
   /** True when a record already points at this object (so it must not be aborted). */
@@ -77,7 +98,9 @@ export class MediaRepository extends TenantRepository {
   }
 
   private async find(id: number): Promise<Media> {
-    const doc = await this.ctx.payload.findByID({ collection: 'media', id, depth: 0, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'media', id, depth: 0, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     this.assertInScope(doc.client)
     return doc

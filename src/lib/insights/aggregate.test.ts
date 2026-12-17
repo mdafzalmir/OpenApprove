@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import { countStatuses, lastMonths, latestWithData, percentChange, sumByMonth } from './aggregate'
 
-const row = (month: string, views: number) => ({ month, reach: views * 2, views, engagement: 1, profileVisits: 0, publishedCount: 3 })
+const row = (month: string, views: number) => ({
+  month,
+  reach: views * 2,
+  views,
+  engagement: 1,
+  profileVisits: 0,
+  publishedCount: 3,
+})
 
 describe('insights aggregation', () => {
   it('lists months oldest first across a year boundary', () => {
@@ -10,10 +17,20 @@ describe('insights aggregation', () => {
   })
 
   it('sums clients per month and fills gaps with zero', () => {
-    const series = sumByMonth([row('2026-12', 10), row('2026-12', 5), row('2026-10', 1)], ['2026-11', '2026-12'])
+    const series = sumByMonth(
+      [row('2026-12', 10), row('2026-12', 5), row('2026-10', 1)],
+      ['2026-11', '2026-12'],
+    )
     expect(series).toEqual([
       { month: '2026-11', reach: 0, views: 0, engagement: 0, profileVisits: 0, publishedCount: 0 },
-      { month: '2026-12', reach: 30, views: 15, engagement: 2, profileVisits: 0, publishedCount: 6 },
+      {
+        month: '2026-12',
+        reach: 30,
+        views: 15,
+        engagement: 2,
+        profileVisits: 0,
+        publishedCount: 6,
+      },
     ])
   })
 
@@ -24,14 +41,21 @@ describe('insights aggregation', () => {
   })
 
   it('finds the latest month with numbers', () => {
-    const series = sumByMonth([row('2026-11', 4), row('2026-10', 2)], ['2026-10', '2026-11', '2026-12'])
+    const series = sumByMonth(
+      [row('2026-11', 4), row('2026-10', 2)],
+      ['2026-10', '2026-11', '2026-12'],
+    )
     const { latest, previous } = latestWithData(series)
     expect(latest?.month).toBe('2026-11')
     expect(previous?.month).toBe('2026-10')
   })
 
   it('counts every status', () => {
-    const counts = countStatuses([{ status: 'Published' }, { status: 'Published' }, { status: 'Draft' }])
+    const counts = countStatuses([
+      { status: 'Published' },
+      { status: 'Published' },
+      { status: 'Draft' },
+    ])
     expect(counts.Published).toBe(2)
     expect(counts['In review']).toBe(0)
   })

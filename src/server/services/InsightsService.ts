@@ -2,7 +2,15 @@ import { currentCycle } from '@/lib/calendar/cycle'
 import { monthBounds } from '@/lib/calendar/month-grid'
 import { CONTENT_TYPES, DELIVERABLE_KEYS } from '@/lib/constants/content'
 import { addDays, monthKey } from '@/lib/dates'
-import { METRIC_KEYS, countStatuses, lastMonths, latestWithData, percentChange, sumByMonth, type MonthPoint } from '@/lib/insights/aggregate'
+import {
+  METRIC_KEYS,
+  countStatuses,
+  lastMonths,
+  latestWithData,
+  percentChange,
+  sumByMonth,
+  type MonthPoint,
+} from '@/lib/insights/aggregate'
 import type { ClientOptionDTO, OverviewDTO, PerformanceInsightsDTO } from '@/server/dto'
 import { NotFoundError } from '@/server/errors'
 import type { Actor } from '@/server/modules/context'
@@ -13,7 +21,7 @@ import type { PackageRepository } from '@/server/repositories/PackageRepository'
 import type { PostRepository } from '@/server/repositories/PostRepository'
 import type { TaskRepository } from '@/server/repositories/TaskRepository'
 
-import { assertStaff } from './guards'
+import { assertStaff, scopedClientId } from './guards'
 
 export interface InsightsPorts {
   posts: Pick<PostRepository, 'statsInRange' | 'countByStatusPerClient'>
@@ -36,7 +44,9 @@ function latestBlock(series: MonthPoint[]): OverviewDTO['latest'] {
   const { latest, previous } = latestWithData(series)
   if (!latest) return null
   const { month, ...values } = latest
-  const change = Object.fromEntries(METRIC_KEYS.map((k) => [k, previous ? percentChange(latest[k], previous[k]) : null]))
+  const change = Object.fromEntries(
+    METRIC_KEYS.map((k) => [k, previous ? percentChange(latest[k], previous[k]) : null]),
+  )
   return { month, values, change }
 }
 
@@ -60,16 +70,17 @@ export class InsightsService {
     const { from, to } = monthBounds(month)
     const months = lastMonths(month, TREND_MONTHS)
 
-    const [clients, monthPosts, upcomingPosts, metricRows, inReview, changes, openReq, tasks] = await Promise.all([
-      this.ports.clients.listOptions(),
-      this.ports.posts.statsInRange(clientId, from, to),
-      this.ports.posts.statsInRange(clientId, today, addDays(today, UPCOMING_DAYS - 1)),
-      this.ports.metrics.inMonths(clientId, months[0] ?? month, month),
-      this.ports.posts.countByStatusPerClient('In review'),
-      this.ports.posts.countByStatusPerClient('Revision requested'),
-      this.ports.assetRequests.countOpenPerClient(),
-      this.ports.tasks.countOpen(clientId, today),
-    ])
+    const [clients, monthPosts, upcomingPosts, metricRows, inReview, changes, openReq, tasks] =
+      await Promise.all([
+        this.ports.clients.listOptions(),
+        this.ports.posts.statsInRange(clientId, from, to),
+        this.ports.posts.statsInRange(clientId, today, addDays(today, UPCOMING_DAYS - 1)),
+        this.ports.metrics.inMonths(clientId, months[0] ?? month, month),
+        this.ports.posts.countByStatusPerClient('In review'),
+        this.ports.posts.countByStatusPerClient('Revision requested'),
+        this.ports.assetRequests.countOpenPerClient(),
+        this.ports.tasks.countOpen(clientId, today),
+      ])
 
     const trend = sumByMonth(metricRows, months)
     const latest = latestBlock(trend)
@@ -91,17 +102,34 @@ export class InsightsService {
       statusThisMonth,
       trend,
       latest,
-      clients: clientId === null ? this.clientRows(clients, monthPosts, metricRows, inReview, latest?.month ?? null) : [],
+      clients:
+        clientId === null
+          ? this.clientRows(clients, monthPosts, metricRows, inReview, latest?.month ?? null)
+          : [],
       cycle: clientId === null ? null : await this.cycle(clientId, today),
-      upcoming: upcomingPosts.map((p) => ({ id: p.id, clientId: p.clientId, title: p.title, date: p.date, type: p.type, status: p.status })),
+      upcoming: upcomingPosts.map((p) => ({
+        id: p.id,
+        clientId: p.clientId,
+        title: p.title,
+        date: p.date,
+        type: p.type,
+        status: p.status,
+      })),
     }
   }
 
-  /** Monthly numbers of one client for the Performance charts. */
+  /**
+   * Monthly numbers of one client for the Performance charts. Client users may read their own
+   * (R12.6): their id always wins over `clientId`.
+   */
   async performance(clientId: number, today: string): Promise<PerformanceInsightsDTO> {
-    assertStaff(this.actor)
+    const id = scopedClientId(this.actor, clientId)
     const months = lastMonths(monthKey(today), PERFORMANCE_MONTHS)
-    const rows = await this.ports.metrics.inMonths(clientId, months[0] ?? monthKey(today), monthKey(today))
+    const rows = await this.ports.metrics.inMonths(
+      id,
+      months[0] ?? monthKey(today),
+      monthKey(today),
+    )
     const trend = sumByMonth(rows, months)
     return { trend, latest: latestBlock(trend) }
   }
@@ -129,14 +157,18 @@ export class InsightsService {
       .slice(0, TOP_CLIENTS)
   }
 
-  /** Package progress in the client's current 30-day cycle; null without a package. */
-  private async cycle(clientId: number, today: string): Promise<OverviewDTO['cycle']> {
+  /**
+   * Package progress in the client's current 30-day cycle; null without a package.
+   * Client users always get their own client.
+   */
+  async cycle(clientId: number, today: string): Promise<OverviewDTO['cycle']> {
+    const id = scopedClientId(this.actor, clientId)
     try {
-      const client = await this.ports.clients.get(clientId)
+      const client = await this.ports.clients.get(id)
       if (client.packageId === null || !client.startDate) return null
       const pkg = await this.ports.packages.get(client.packageId)
       const range = currentCycle(client.startDate, today)
-      const posts = await this.ports.posts.statsInRange(clientId, range.from, range.to)
+      const posts = await this.ports.posts.statsInRange(id, range.from, range.to)
       return {
         ...range,
         packageName: pkg.name,

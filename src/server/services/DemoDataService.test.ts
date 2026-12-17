@@ -9,7 +9,12 @@ const staff = { userId: 1, role: 'staff' as const, clientId: null }
 
 function fakePorts(): DemoDataPorts {
   return {
-    clients: { findByEmails: vi.fn().mockResolvedValue([{ id: 4, name: 'Acme Cafe' }, { id: 5, name: 'Bloom Studio' }]) },
+    clients: {
+      findByEmails: vi.fn().mockResolvedValue([
+        { id: 4, name: 'Acme Cafe' },
+        { id: 5, name: 'Bloom Studio' },
+      ]),
+    },
     settings: { markDemoDataRemoved: vi.fn().mockResolvedValue(undefined) },
     removeClient: vi.fn().mockResolvedValue(undefined),
   }
@@ -33,6 +38,8 @@ describe('DemoDataService', () => {
   })
 
   it('is staff only', async () => {
-    await expect(new DemoDataService(fakePorts(), { userId: 9, role: 'client', clientId: 4 }).status()).rejects.toBeInstanceOf(ForbiddenError)
+    await expect(
+      new DemoDataService(fakePorts(), { userId: 9, role: 'client', clientId: 4 }).status(),
+    ).rejects.toBeInstanceOf(ForbiddenError)
   })
 })

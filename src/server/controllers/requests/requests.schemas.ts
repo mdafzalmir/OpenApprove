@@ -2,13 +2,14 @@ import { z } from 'zod'
 
 import { ASSET_REQUEST_STATUSES } from '@/lib/constants/content'
 
-import { zId, zOptionalText, zPickedId, zText, zYmd } from '../shared/fields'
+import { zCheckbox, zId, zOptionalText, zPickedId, zText, zYmd } from '../shared/fields'
 
 const requestFields = {
   clientId: zPickedId('Choose a client.'),
   title: zText(160, 'Title'),
   dueDate: zYmd,
   instructions: zOptionalText(2000),
+  allowMultiple: zCheckbox,
   status: z.enum(ASSET_REQUEST_STATUSES),
 }
 

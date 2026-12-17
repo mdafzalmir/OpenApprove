@@ -44,6 +44,12 @@ export const UPLOAD_PREFIXES = {
 } as const
 export type UploadCollection = keyof typeof UPLOAD_PREFIXES
 
+/**
+ * Most files one pick (or drop) may add to the upload queue. Files upload one after another,
+ * so this stays well under the presign rate limit (30 per minute per user).
+ */
+export const UPLOAD_MAX_FILES_PER_BATCH = 20
+
 /** Human-readable size, e.g. `100 MB`. */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`

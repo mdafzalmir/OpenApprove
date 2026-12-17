@@ -126,6 +126,8 @@ export interface AssetRequestDTO {
   dueDate: string
   instructions: string | null
   status: AssetRequestStatus
+  /** True: the client may send several files. False: exactly one. */
+  allowMultiple: boolean
   uploads: FileSummaryDTO[]
 }
 
@@ -173,6 +175,8 @@ export interface UserDTO {
   role: Role
   clientId: number | null
   createdAt: string
+  /** Still on a temporary password set by staff. */
+  mustChangePassword: boolean
   isSelf: boolean
 }
 

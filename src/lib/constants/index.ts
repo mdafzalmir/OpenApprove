@@ -1,6 +1,7 @@
 export * from './app'
 export * from './content'
 export * from './manage'
+export * from './portal'
 export * from './rate-limits'
 export * from './timing'
 export * from './uploads'

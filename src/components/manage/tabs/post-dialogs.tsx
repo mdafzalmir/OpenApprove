@@ -110,7 +110,9 @@ export function CreatePostDialog({
       busy={opening}
       onSuccess={(post) => {
         toast.success('Saved')
-        startOpening(() => router.push(postHref(origin, post, origin === 'calendar' ? 'day' : undefined)))
+        startOpening(() =>
+          router.push(postHref(origin, post, origin === 'calendar' ? 'day' : undefined)),
+        )
       }}
     >
       <Hidden name="clientId" value={clientId} />

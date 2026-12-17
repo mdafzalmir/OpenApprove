@@ -14,9 +14,14 @@ export default function FilesPage({ searchParams }: { searchParams: SearchParams
       staffOnly
       needsClient
       title="Files"
-      empty={{ icon: FolderOpen, title: 'Files', description: 'Asset requests and shared documents.' }}
+      empty={{
+        icon: FolderOpen,
+        title: 'Files',
+        description: 'Asset requests and shared documents.',
+      }}
       staff={{
-        render: ({ clientId, raw }) => (clientId === null ? null : <FilesLoader clientId={clientId} raw={raw} />),
+        render: ({ clientId, raw }) =>
+          clientId === null ? null : <FilesLoader clientId={clientId} raw={raw} />,
       }}
     />
   )

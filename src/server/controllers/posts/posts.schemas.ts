@@ -20,7 +20,10 @@ export const postSchema = z.object(postFields)
 export const updatePostSchema = z.object({ id: zId, ...postFields })
 export const postStatusSchema = z.object({ id: zId, status: z.enum(POST_STATUSES) })
 export const removePostMediaSchema = z.object({ postId: zId, mediaId: zId })
-export const commentSchema = z.object({ postId: zPickedId('Choose a post.'), body: zText(2000, 'Comment') })
+export const commentSchema = z.object({
+  postId: zPickedId('Choose a post.'),
+  body: zText(2000, 'Comment'),
+})
 
 export const addLinkSchema = z.object({
   postId: zId,

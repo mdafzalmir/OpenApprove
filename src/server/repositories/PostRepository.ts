@@ -55,7 +55,9 @@ const toDTO = (p: Post): PostDTO => ({
   caption: p.caption ?? null,
   instructions: p.instructions ?? null,
   media: populated<Media>(p.media).map(toFileSummary),
-  links: (p.creativeLinks ?? []).flatMap((l) => (l.id ? [{ id: l.id, url: l.url, label: l.label ?? null }] : [])),
+  links: (p.creativeLinks ?? []).flatMap((l) =>
+    l.id ? [{ id: l.id, url: l.url, label: l.label ?? null }] : [],
+  ),
 })
 
 /** Posts (content calendar items). */
@@ -79,11 +81,20 @@ export class PostRepository extends TenantRepository {
   }
 
   /** Posts of one client planned in `[from, to]` per content type. */
-  async countByTypeInRange(clientId: number, from: string, to: string): Promise<Partial<Record<ContentType, number>>> {
+  async countByTypeInRange(
+    clientId: number,
+    from: string,
+    to: string,
+  ): Promise<Partial<Record<ContentType, number>>> {
     const { docs } = await this.ctx.payload.find({
       collection: 'posts',
       where: this.scope(
-        { and: [{ date: { greater_than_equal: ymdToIso(from) } }, { date: { less_than: ymdToIso(addDays(to, 1)) } }] },
+        {
+          and: [
+            { date: { greater_than_equal: ymdToIso(from) } },
+            { date: { less_than: ymdToIso(addDays(to, 1)) } },
+          ],
+        },
         clientId,
       ),
       select: { type: true },
@@ -145,11 +156,23 @@ export class PostRepository extends TenantRepository {
       depth: 0,
       ...this.localOptions,
     })
-    return docs.map((p) => ({ id: p.id, title: p.title, clientId: relId(p.client), status: p.status, type: p.type, date: toYmd(p.date) }))
+    return docs.map((p) => ({
+      id: p.id,
+      title: p.title,
+      clientId: relId(p.client),
+      status: p.status,
+      type: p.type,
+      date: toYmd(p.date),
+    }))
   }
 
   private dateRange(from: string, to: string) {
-    return { and: [{ date: { greater_than_equal: ymdToIso(from) } }, { date: { less_than: ymdToIso(addDays(to, 1)) } }] }
+    return {
+      and: [
+        { date: { greater_than_equal: ymdToIso(from) } },
+        { date: { less_than: ymdToIso(addDays(to, 1)) } },
+      ],
+    }
   }
 
   /** @throws NotFoundError when missing or outside the caller's tenant */
@@ -160,7 +183,12 @@ export class PostRepository extends TenantRepository {
   async create(input: PostWriteInput): Promise<PostDTO> {
     this.assertClientInScope(input.clientId)
     const doc = await guardPayload(() =>
-      this.ctx.payload.create({ collection: 'posts', data: this.toData(input), depth: 1, ...this.localOptions }),
+      this.ctx.payload.create({
+        collection: 'posts',
+        data: this.toData(input),
+        depth: 1,
+        ...this.localOptions,
+      }),
     )
     return toDTO(doc)
   }
@@ -168,13 +196,27 @@ export class PostRepository extends TenantRepository {
   async update(id: number, input: PostWriteInput): Promise<void> {
     await this.find(id)
     await guardPayload(() =>
-      this.ctx.payload.update({ collection: 'posts', id, data: this.toData(input), depth: 0, ...this.localOptions }),
+      this.ctx.payload.update({
+        collection: 'posts',
+        id,
+        data: this.toData(input),
+        depth: 0,
+        ...this.localOptions,
+      }),
     )
   }
 
   async setStatus(id: number, status: PostStatus): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.update({ collection: 'posts', id, data: { status }, depth: 0, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.update({
+        collection: 'posts',
+        id,
+        data: { status },
+        depth: 0,
+        ...this.localOptions,
+      }),
+    )
   }
 
   /** Current creative ids, in order. */
@@ -187,28 +229,49 @@ export class PostRepository extends TenantRepository {
   async setMedia(id: number, mediaIds: number[]): Promise<void> {
     await this.find(id)
     await guardPayload(() =>
-      this.ctx.payload.update({ collection: 'posts', id, data: { media: mediaIds }, depth: 0, ...this.localOptions }),
+      this.ctx.payload.update({
+        collection: 'posts',
+        id,
+        data: { media: mediaIds },
+        depth: 0,
+        ...this.localOptions,
+      }),
     )
   }
 
   /** Replaces the creative links (pass existing ids to keep rows). */
-  async setLinks(id: number, links: ReadonlyArray<{ id?: string; url: string; label: string | null }>): Promise<void> {
+  async setLinks(
+    id: number,
+    links: ReadonlyArray<{ id?: string; url: string; label: string | null }>,
+  ): Promise<void> {
     await this.find(id)
     await guardPayload(() =>
-      this.ctx.payload.update({ collection: 'posts', id, data: { creativeLinks: links.map((l) => ({ ...l })) }, depth: 0, ...this.localOptions }),
+      this.ctx.payload.update({
+        collection: 'posts',
+        id,
+        data: { creativeLinks: links.map((l) => ({ ...l })) },
+        depth: 0,
+        ...this.localOptions,
+      }),
     )
   }
 
   /** Deletes one post. Its comments must be deleted first; the Posts hook deletes its creatives. */
   async delete(id: number): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'posts', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'posts', id, ...this.localOptions }),
+    )
   }
 
   async deleteByClient(clientId: number): Promise<void> {
     this.assertClientInScope(clientId)
     await guardBulk(() =>
-      this.ctx.payload.delete({ collection: 'posts', where: { client: { equals: clientId } }, ...this.localOptions }),
+      this.ctx.payload.delete({
+        collection: 'posts',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
     )
   }
 
@@ -218,7 +281,9 @@ export class PostRepository extends TenantRepository {
   }
 
   private async find(id: number, depth = 0): Promise<Post> {
-    const doc = await this.ctx.payload.findByID({ collection: 'posts', id, depth, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'posts', id, depth, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     this.assertInScope(doc.client)
     return doc

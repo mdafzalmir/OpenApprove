@@ -6,13 +6,13 @@ R2 stores every uploaded image, video and document. Files go straight from the b
 
 You will collect five values:
 
-| `.env` variable | Where it comes from |
-|---|---|
-| `R2_ACCOUNT_ID` | Step 1 |
-| `R2_BUCKET` | Step 2 |
-| `R2_PUBLIC_URL` | Step 3 |
-| `R2_ACCESS_KEY_ID` | Step 5 |
-| `R2_SECRET_ACCESS_KEY` | Step 5 |
+| `.env` variable        | Where it comes from |
+| ---------------------- | ------------------- |
+| `R2_ACCOUNT_ID`        | Step 1              |
+| `R2_BUCKET`            | Step 2              |
+| `R2_PUBLIC_URL`        | Step 3              |
+| `R2_ACCESS_KEY_ID`     | Step 5              |
+| `R2_SECRET_ACCESS_KEY` | Step 5              |
 
 Cloudflare sometimes renames menu items. If a label differs, look for the closest match.
 

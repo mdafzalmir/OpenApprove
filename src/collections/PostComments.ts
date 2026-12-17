@@ -1,6 +1,20 @@
-import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload'
+import {
+  APIError,
+  type CollectionAfterChangeHook,
+  type CollectionBeforeChangeHook,
+  type CollectionConfig,
+} from 'payload'
 
-import { clientIdOf, isStaff, loggedIn, nobody, relId, roleOf, staffOnly, staffOrOwnClient } from '@/payload/access'
+import {
+  clientIdOf,
+  isStaff,
+  loggedIn,
+  nobody,
+  relId,
+  roleOf,
+  staffOnly,
+  staffOrOwnClient,
+} from '@/payload/access'
 import { logActivity } from '@/payload/hooks/activity'
 
 /** Copies the tenant from the post and stamps the author. Client users may only comment on their own posts. */
@@ -9,7 +23,13 @@ const stampComment: CollectionBeforeChangeHook = async ({ data, operation, req }
   const postId = relId(data.post)
   if (postId === null) throw new APIError('A comment needs a post.', 400, undefined, true)
 
-  const post = await req.payload.findByID({ collection: 'posts', id: postId, depth: 0, overrideAccess: true, req })
+  const post = await req.payload.findByID({
+    collection: 'posts',
+    id: postId,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  })
   const postClient = relId(post.client)
   if (!isStaff(req.user) && clientIdOf(req.user) !== postClient) {
     throw new APIError('Not found.', 404, undefined, true)
@@ -55,7 +75,13 @@ export const PostComments: CollectionConfig = {
   fields: [
     { name: 'post', type: 'relationship', relationTo: 'posts', required: true, index: true },
     { name: 'body', type: 'textarea', required: true, maxLength: 2000 },
-    { name: 'client', type: 'relationship', relationTo: 'clients', index: true, admin: { readOnly: true } },
+    {
+      name: 'client',
+      type: 'relationship',
+      relationTo: 'clients',
+      index: true,
+      admin: { readOnly: true },
+    },
     { name: 'author', type: 'relationship', relationTo: 'users', admin: { readOnly: true } },
     {
       name: 'authorRole',

@@ -52,7 +52,10 @@ export class WorkspaceService {
     const byClient: Record<number, BadgeCountsDTO> = {}
     const all: BadgeCountsDTO = { approvals: 0, requests: 0 }
     for (const client of clients) {
-      const counts = { approvals: approvals.get(client.id) ?? 0, requests: requests.get(client.id) ?? 0 }
+      const counts = {
+        approvals: approvals.get(client.id) ?? 0,
+        requests: requests.get(client.id) ?? 0,
+      }
       byClient[client.id] = counts
       all.approvals += counts.approvals
       all.requests += counts.requests

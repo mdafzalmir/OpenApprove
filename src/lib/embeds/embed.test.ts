@@ -4,8 +4,12 @@ import { isHttpUrl, toEmbed } from './embed'
 
 describe('toEmbed', () => {
   it('embeds YouTube watch, short links and Shorts (privacy-enhanced domain)', () => {
-    expect(toEmbed('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10').src).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
-    expect(toEmbed('https://youtu.be/dQw4w9WgXcQ').src).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+    expect(toEmbed('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10').src).toBe(
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    )
+    expect(toEmbed('https://youtu.be/dQw4w9WgXcQ').src).toBe(
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    )
     const short = toEmbed('https://youtube.com/shorts/abcDEF12345')
     expect(short).toMatchObject({ kind: 'youtube', aspect: 'vertical' })
   })
@@ -18,16 +22,26 @@ describe('toEmbed', () => {
   })
 
   it('embeds Instagram reels and posts', () => {
-    expect(toEmbed('https://www.instagram.com/reel/C1a2B3c4D5e/?igsh=x').src).toBe('https://www.instagram.com/reel/C1a2B3c4D5e/embed/')
-    expect(toEmbed('https://instagram.com/p/C1a2B3c4D5e').src).toBe('https://www.instagram.com/p/C1a2B3c4D5e/embed/')
+    expect(toEmbed('https://www.instagram.com/reel/C1a2B3c4D5e/?igsh=x').src).toBe(
+      'https://www.instagram.com/reel/C1a2B3c4D5e/embed/',
+    )
+    expect(toEmbed('https://instagram.com/p/C1a2B3c4D5e').src).toBe(
+      'https://www.instagram.com/p/C1a2B3c4D5e/embed/',
+    )
   })
 
   it('embeds Vimeo, Loom and Facebook videos', () => {
-    expect(toEmbed('https://vimeo.com/123456789').src).toBe('https://player.vimeo.com/video/123456789')
-    expect(toEmbed('https://www.loom.com/share/abc123def456').src).toBe('https://www.loom.com/embed/abc123def456')
+    expect(toEmbed('https://vimeo.com/123456789').src).toBe(
+      'https://player.vimeo.com/video/123456789',
+    )
+    expect(toEmbed('https://www.loom.com/share/abc123def456').src).toBe(
+      'https://www.loom.com/embed/abc123def456',
+    )
     const fb = toEmbed('https://www.facebook.com/acme/videos/1234567890/')
     expect(fb.kind).toBe('facebook')
-    expect(fb.src).toContain('plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Facme%2Fvideos%2F1234567890%2F')
+    expect(fb.src).toContain(
+      'plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Facme%2Fvideos%2F1234567890%2F',
+    )
   })
 
   it('shows direct https images and videos, everything else as a link', () => {

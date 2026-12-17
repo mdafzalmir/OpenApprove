@@ -23,13 +23,17 @@ interface Props {
   staffOnly?: boolean
   empty: { icon: LucideIcon; title: string; description: string }
   /** Client users' content. Falls back to the empty state. */
-  clientView?: (view: WorkspaceViewDTO) => ReactNode
+  clientView?: (args: { view: WorkspaceViewDTO; raw: RawSearchParams }) => ReactNode
   /**
    * Staff content: what staff manage on this tab (it carries its own main button).
    * `clientId` is the selected client (null only when the tab does not need one).
    */
   staff?: {
-    render: (args: { view: WorkspaceViewDTO; clientId: number | null; raw: RawSearchParams }) => ReactNode
+    render: (args: {
+      view: WorkspaceViewDTO
+      clientId: number | null
+      raw: RawSearchParams
+    }) => ReactNode
   }
 }
 
@@ -40,7 +44,10 @@ interface Props {
 export async function TabScaffold(props: Props) {
   const raw = await props.searchParams
   const requested = raw.client
-  const view = await getWorkspaceView(typeof requested === 'string' ? requested : undefined, props.path)
+  const view = await getWorkspaceView(
+    typeof requested === 'string' ? requested : undefined,
+    props.path,
+  )
   if (props.staffOnly && view.session.role !== 'staff') redirect(LANDING_PATH[view.session.role])
 
   const isStaff = view.session.role === 'staff'
@@ -49,8 +56,7 @@ export async function TabScaffold(props: Props) {
     isStaff && !needsPick && props.staff
       ? props.staff.render({ view, clientId: view.selectedClient?.id ?? null, raw })
       : undefined
-  const content = staffContent ?? (isStaff ? undefined : props.clientView?.(view))
-
+  const content = staffContent ?? (isStaff ? undefined : props.clientView?.({ view, raw }))
 
   return (
     <div className="animate-page-in">
@@ -58,7 +64,13 @@ export async function TabScaffold(props: Props) {
       {needsPick ? (
         <SelectClientPrompt tabLabel={props.title} />
       ) : (
-        (content ?? <EmptyState icon={props.empty.icon} title={props.empty.title} description={props.empty.description} />)
+        (content ?? (
+          <EmptyState
+            icon={props.empty.icon}
+            title={props.empty.title}
+            description={props.empty.description}
+          />
+        ))
       )}
     </div>
   )

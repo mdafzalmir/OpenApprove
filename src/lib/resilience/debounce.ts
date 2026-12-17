@@ -12,7 +12,10 @@ export interface Debounced<A extends unknown[]> {
  * Trailing-edge debounce: runs `fn` once, `waitMs` after the last call, with the last arguments.
  * Used for search inputs, draft autosave and validation.
  */
-export function debounce<A extends unknown[]>(fn: (...args: A) => void, waitMs: number): Debounced<A> {
+export function debounce<A extends unknown[]>(
+  fn: (...args: A) => void,
+  waitMs: number,
+): Debounced<A> {
   let timer: ReturnType<typeof setTimeout> | undefined
   let lastArgs: A | undefined
 

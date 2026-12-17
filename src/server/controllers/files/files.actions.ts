@@ -26,7 +26,11 @@ export async function finalizeMediaAction(input: {
 }
 
 /** Step 3 of a direct upload: verify the object in R2 and create the document record. */
-export async function finalizeDocumentAction(input: { key: string; clientId: number; title: string }): Promise<ActionResult<DocumentDTO>> {
+export async function finalizeDocumentAction(input: {
+  key: string
+  clientId: number
+  title: string
+}): Promise<ActionResult<DocumentDTO>> {
   return staffMutation((c) => c.assets.finalizeDocument(finalizeDocumentSchema.parse(input)))
 }
 

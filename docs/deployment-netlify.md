@@ -10,7 +10,7 @@ Create a repository and push this project. `.env` is git-ignored and must stay t
 
 1. Log in at [app.netlify.com](https://app.netlify.com) → **Add new site → Import an existing project → GitHub**, and pick the repository.
 2. Netlify reads `netlify.toml`, which already sets:
-   - Build command: `pnpm run ci` (runs `pnpm migrate`, then `next build`)
+   - Build command: `node scripts/setup.mjs --no-seed && pnpm build` (applies migrations, never adds demo data, then `next build`). It is already set in `netlify.toml`.
    - Node 24, pnpm 11
 3. Do **not** click Deploy yet.
 
@@ -18,16 +18,16 @@ Create a repository and push this project. `.env` is git-ignored and must stay t
 
 **Site configuration → Environment variables → Add a variable → Add a single variable**, once per row:
 
-| Key | Value |
-|---|---|
-| `DATABASE_URL` | Supabase Transaction pooler (6543) with `?pgbouncer=true` |
-| `DATABASE_MIGRATE_URL` | Supabase Session pooler (5432) |
-| `PAYLOAD_SECRET` | Same as local, or a new one (new one logs everyone out) |
-| `ENCRYPTION_KEY` | **Same as wherever tokens were saved** |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-site>.netlify.app` (fill in after the site name exists) |
-| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | From [cloudflare-r2.md](cloudflare-r2.md) |
-| `META_GRAPH_VERSION` | `v27.0` |
-| `DEMO_MODE` | `false` for real clients |
+| Key                                                                                       | Value                                                                  |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                            | Supabase Transaction pooler (6543) with `?pgbouncer=true`              |
+| `DATABASE_MIGRATE_URL`                                                                    | Supabase Session pooler (5432)                                         |
+| `PAYLOAD_SECRET`                                                                          | Same as local, or a new one (new one logs everyone out)                |
+| `ENCRYPTION_KEY`                                                                          | **Same as wherever tokens were saved**                                 |
+| `NEXT_PUBLIC_SITE_URL`                                                                    | `https://<your-site>.netlify.app` (fill in after the site name exists) |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | From [cloudflare-r2.md](cloudflare-r2.md)                              |
+| `META_GRAPH_VERSION`                                                                      | `v27.0`                                                                |
+| `DEMO_MODE`                                                                               | `false` for real clients                                               |
 
 ## 4. Deploy
 

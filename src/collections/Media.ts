@@ -1,8 +1,21 @@
-import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload'
+import {
+  APIError,
+  type CollectionAfterChangeHook,
+  type CollectionBeforeChangeHook,
+  type CollectionConfig,
+} from 'payload'
 
 import { MEDIA_CATEGORIES } from '@/lib/constants/content'
 import { MEDIA_MIME_TYPES } from '@/lib/constants/uploads'
-import { clientIdOf, isStaff, loggedIn, relId, roleOf, staffOnly, staffOrOwnClient } from '@/payload/access'
+import {
+  clientIdOf,
+  isStaff,
+  loggedIn,
+  relId,
+  roleOf,
+  staffOnly,
+  staffOrOwnClient,
+} from '@/payload/access'
 import { logActivity } from '@/payload/hooks/activity'
 
 /**
@@ -94,7 +107,12 @@ export const Media: CollectionConfig = {
       index: true,
       admin: { description: 'Set when the file answers an asset request.' },
     },
-    { name: 'uploadedBy', type: 'relationship', relationTo: 'users', admin: { readOnly: true, position: 'sidebar' } },
+    {
+      name: 'uploadedBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
     {
       name: 'uploadedByRole',
       type: 'select',

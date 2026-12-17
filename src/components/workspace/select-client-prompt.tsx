@@ -28,9 +28,16 @@ export function SelectClientPrompt({ tabLabel }: { tabLabel: string }) {
   const badge = navItems.find((i) => i.key === activeTab)?.badge
 
   const rows = useMemo(() => {
-    const withCounts = shell.clients.map((c) => ({ client: c, count: badge ? (shell.badges.byClient[c.id]?.[badge] ?? 0) : 0 }))
+    const withCounts = shell.clients.map((c) => ({
+      client: c,
+      count: badge ? (shell.badges.byClient[c.id]?.[badge] ?? 0) : 0,
+    }))
     // Stable sort: pending first, then the usual name order.
-    return badge ? [...withCounts].sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || b.count - a.count) : withCounts
+    return badge
+      ? [...withCounts].sort(
+          (a, b) => Number(b.count > 0) - Number(a.count > 0) || b.count - a.count,
+        )
+      : withCounts
   }, [shell.clients, shell.badges.byClient, badge])
   const pending = rows.filter((r) => r.count > 0).length
 

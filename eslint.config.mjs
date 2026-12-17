@@ -25,11 +25,18 @@ const eslintConfig = [
         'error',
         {
           paths: [
-            { name: 'payload', message: 'Use src/server/controllers instead.', allowTypeImports: true },
+            {
+              name: 'payload',
+              message: 'Use src/server/controllers instead.',
+              allowTypeImports: true,
+            },
             { name: '@payload-config', message: 'Use src/server/controllers instead.' },
           ],
           patterns: [
-            { group: ['@/server/repositories/*', '@/server/services/*', '@/server/modules/*'], message: 'UI may only import controllers.' },
+            {
+              group: ['@/server/repositories/*', '@/server/services/*', '@/server/modules/*'],
+              message: 'UI may only import controllers.',
+            },
           ],
         },
       ],

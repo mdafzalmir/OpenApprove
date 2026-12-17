@@ -13,7 +13,11 @@ export default function ClientsPage({ searchParams }: { searchParams: SearchPara
       searchParams={searchParams}
       staffOnly
       title="Clients"
-      empty={{ icon: Building2, title: 'No clients yet', description: 'Each client gets a login and a 30-day calendar when you add them.' }}
+      empty={{
+        icon: Building2,
+        title: 'No clients yet',
+        description: 'Each client gets a login and a 30-day calendar when you add them.',
+      }}
       staff={{
         render: ({ raw }) => <ClientsLoader raw={raw} />,
       }}

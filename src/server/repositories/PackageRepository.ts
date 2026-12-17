@@ -40,27 +40,51 @@ export class PackageRepository {
 
   /** All packages in display order. */
   async listOptions(): Promise<PackageOptionDTO[]> {
-    const { docs } = await this.ctx.payload.find({ collection: 'packages', sort: 'sortOrder', pagination: false, depth: 0, ...this.opts })
+    const { docs } = await this.ctx.payload.find({
+      collection: 'packages',
+      sort: 'sortOrder',
+      pagination: false,
+      depth: 0,
+      ...this.opts,
+    })
     return docs.map(toOption)
   }
 
   /** All packages with the number of clients on each. */
   async list(): Promise<PackageDTO[]> {
     const [{ docs }, clients] = await Promise.all([
-      this.ctx.payload.find({ collection: 'packages', sort: 'sortOrder', pagination: false, depth: 0, ...this.opts }),
-      this.ctx.payload.find({ collection: 'clients', select: { package: true }, pagination: false, depth: 0, ...this.opts }),
+      this.ctx.payload.find({
+        collection: 'packages',
+        sort: 'sortOrder',
+        pagination: false,
+        depth: 0,
+        ...this.opts,
+      }),
+      this.ctx.payload.find({
+        collection: 'clients',
+        select: { package: true },
+        pagination: false,
+        depth: 0,
+        ...this.opts,
+      }),
     ])
     const counts = new Map<number, number>()
     for (const c of clients.docs) {
       const id = relId(c.package)
       if (id !== null) counts.set(id, (counts.get(id) ?? 0) + 1)
     }
-    return docs.map((p) => ({ ...toOption(p), sortOrder: p.sortOrder ?? 0, clientCount: counts.get(p.id) ?? 0 }))
+    return docs.map((p) => ({
+      ...toOption(p),
+      sortOrder: p.sortOrder ?? 0,
+      clientCount: counts.get(p.id) ?? 0,
+    }))
   }
 
   /** @throws NotFoundError */
   async get(id: number): Promise<PackageOptionDTO> {
-    const doc = await this.ctx.payload.findByID({ collection: 'packages', id, depth: 0, ...this.opts }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'packages', id, depth: 0, ...this.opts })
+      .catch(() => null)
     if (!doc) throw new NotFoundError('That package no longer exists.')
     return toOption(doc)
   }
@@ -77,7 +101,14 @@ export class PackageRepository {
   }
 
   async update(id: number, input: PackageWriteInput): Promise<void> {
-    await guardPayload(() => this.ctx.payload.update({ collection: 'packages', id, data: this.toData(input), ...this.opts }))
+    await guardPayload(() =>
+      this.ctx.payload.update({
+        collection: 'packages',
+        id,
+        data: this.toData(input),
+        ...this.opts,
+      }),
+    )
   }
 
   /** The collection hook blocks deleting the last package or one still in use. */

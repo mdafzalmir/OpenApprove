@@ -1,5 +1,6 @@
 import type { AssetRequestStatus } from '@/lib/constants/content'
 import type { AssetRequestDTO, PageDTO } from '@/server/dto'
+import { ConflictError } from '@/server/errors'
 import type { Actor } from '@/server/modules/context'
 import type {
   AssetRequestListQuery,
@@ -14,7 +15,10 @@ import { assertStaff } from './guards'
 export class AssetRequestService {
   constructor(
     private readonly ports: {
-      requests: Pick<AssetRequestRepository, 'list' | 'create' | 'update' | 'setStatus' | 'delete'>
+      requests: Pick<
+        AssetRequestRepository,
+        'list' | 'get' | 'create' | 'update' | 'setStatus' | 'delete'
+      >
       clients: Pick<ClientRepository, 'get'>
     },
     private readonly actor: Actor,
@@ -39,6 +43,19 @@ export class AssetRequestService {
   setStatus(id: number, status: AssetRequestStatus): Promise<void> {
     assertStaff(this.actor)
     return this.ports.requests.setStatus(id, status)
+  }
+
+  /**
+   * "I've sent everything" (R7.3): the only transition a client user may make is
+   * `Open → Fulfilled` on their own request. Staff can reopen it later.
+   * @throws NotFoundError for requests outside the caller's tenant
+   * @throws ConflictError when the request is already done
+   */
+  async markDone(id: number): Promise<void> {
+    const request = await this.ports.requests.get(id)
+    if (request.status !== 'Open')
+      throw new ConflictError('This request is already marked as done.')
+    await this.ports.requests.setStatus(id, 'Fulfilled')
   }
 
   remove(id: number): Promise<void> {

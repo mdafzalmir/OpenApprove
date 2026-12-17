@@ -1,11 +1,27 @@
 'use client'
 
 import { LoaderCircle } from 'lucide-react'
-import { createContext, useContext, useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { ActionResult } from '@/server/action-result'
 
@@ -45,7 +61,14 @@ interface ActionFormProps<T> {
  * It submits through `onSubmit` (not the `action` prop) so React does not reset the
  * fields after a failed save: people never lose what they typed.
  */
-export function ActionForm<T>({ action, successMessage, onSuccess, children, footer, className }: ActionFormProps<T>) {
+export function ActionForm<T>({
+  action,
+  successMessage,
+  onSuccess,
+  children,
+  footer,
+  className,
+}: ActionFormProps<T>) {
   const baseId = useId()
   const [error, setError] = useState<ActionError | null>(null)
   const [pending, startTransition] = useTransition()
@@ -81,7 +104,10 @@ export function ActionForm<T>({ action, successMessage, onSuccess, children, foo
       <form onSubmit={onSubmit} noValidate className={cn('grid gap-4', className)}>
         {children}
         {error ? (
-          <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+          >
             {error.message}
           </p>
         ) : null}
@@ -92,9 +118,21 @@ export function ActionForm<T>({ action, successMessage, onSuccess, children, foo
 }
 
 /** Primary submit button with a spinner while saving. */
-export function SubmitButton({ pending, children, className }: { pending: boolean; children: ReactNode; className?: string }) {
+export function SubmitButton({
+  pending,
+  children,
+  className,
+}: {
+  pending: boolean
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <Button type="submit" disabled={pending} className={cn('press h-11 min-w-28 bg-teal px-5 text-white hover:bg-teal/90', className)}>
+    <Button
+      type="submit"
+      disabled={pending}
+      className={cn('press h-11 min-w-28 bg-teal px-5 text-white hover:bg-teal/90', className)}
+    >
       {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
       {children}
     </Button>
@@ -134,7 +172,10 @@ export function FormDialog<T>({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn('max-h-[92svh] overflow-y-auto rounded-2xl border-line p-5 sm:p-6', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}
+        className={cn(
+          'max-h-[92svh] overflow-y-auto rounded-2xl border-line p-5 sm:p-6',
+          wide ? 'sm:max-w-2xl' : 'sm:max-w-lg',
+        )}
       >
         <DialogHeader className="text-left">
           <DialogTitle className="font-display text-2xl text-teal">{title}</DialogTitle>
@@ -147,7 +188,12 @@ export function FormDialog<T>({
             <DialogFooter className="mt-2 flex-row flex-wrap items-center gap-2 sm:justify-between">
               <div className="mr-auto">{footerStart}</div>
               <div className="flex gap-2">
-                <Button type="button" variant="outline" className="h-11" onClick={() => onOpenChange(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11"
+                  onClick={() => onOpenChange(false)}
+                >
                   Cancel
                 </Button>
                 <SubmitButton pending={pending || Boolean(busy)}>{submitLabel}</SubmitButton>

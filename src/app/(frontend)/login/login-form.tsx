@@ -63,11 +63,16 @@ export function LoginForm({ next }: { next?: string }) {
             {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
           </button>
         </div>
-        {fieldError('password') ? <p className="text-sm text-destructive">{fieldError('password')}</p> : null}
+        {fieldError('password') ? (
+          <p className="text-sm text-destructive">{fieldError('password')}</p>
+        ) : null}
       </div>
 
       {error && !error.fieldErrors ? (
-        <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
           {error.message}
         </p>
       ) : null}

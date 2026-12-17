@@ -2,7 +2,16 @@ import { z } from 'zod'
 
 import { CLIENT_STATUSES } from '@/lib/constants/content'
 
-import { zCheckbox, zEmail, zId, zOptionalEmail, zOptionalText, zPickedId, zText, zYmd } from '../shared/fields'
+import {
+  zCheckbox,
+  zEmail,
+  zId,
+  zOptionalEmail,
+  zOptionalText,
+  zPickedId,
+  zText,
+  zYmd,
+} from '../shared/fields'
 
 const clientFields = {
   name: zText(120, 'Name'),

@@ -1,4 +1,10 @@
-import { CONTENT_TYPES, CYCLE_DAYS, DELIVERABLE_KEYS, type ContentType, type Deliverables } from '@/lib/constants/content'
+import {
+  CONTENT_TYPES,
+  CYCLE_DAYS,
+  DELIVERABLE_KEYS,
+  type ContentType,
+  type Deliverables,
+} from '@/lib/constants/content'
 import { addDays, weekdayOf } from '@/lib/dates'
 
 export interface DefaultCalendarInput {
@@ -72,7 +78,10 @@ export function makeDefaultCalendar(input: DefaultCalendarInput): CalendarItem[]
   if (slots.length === 0 || order.length === 0) return []
 
   const totals = Object.fromEntries(
-    CONTENT_TYPES.map((t) => [t, Math.max(0, Math.floor(input.deliverables[DELIVERABLE_KEYS[t]] ?? 0))]),
+    CONTENT_TYPES.map((t) => [
+      t,
+      Math.max(0, Math.floor(input.deliverables[DELIVERABLE_KEYS[t]] ?? 0)),
+    ]),
   ) as Record<ContentType, number>
 
   const n = order.length

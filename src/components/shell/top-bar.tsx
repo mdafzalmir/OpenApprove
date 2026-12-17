@@ -10,14 +10,15 @@ export function TopBar() {
   const { shell, isStaff, selectedClient } = useWorkspace()
 
   return (
-    <div className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 pt-safe backdrop-blur-md">
+    <div className="pt-safe sticky top-0 z-30 border-b border-line/70 bg-paper/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-300 items-center gap-3 px-4 nav:px-8">
         <AgencyMark name={shell.settings.agencyName} compact className="nav:hidden" />
         {isStaff ? (
           <ClientSwitcher className="min-w-0 flex-1 nav:flex-none" />
         ) : (
           <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground nav:flex-none">
-            Hi {shell.session.name} · <span className="font-medium text-ink">{selectedClient?.name}</span>
+            Hi {shell.session.name} ·{' '}
+            <span className="font-medium text-ink">{selectedClient?.name}</span>
           </p>
         )}
       </div>

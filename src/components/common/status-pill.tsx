@@ -23,6 +23,17 @@ export const STATUS_DOT: Record<PostStatus, string> = {
   Published: 'bg-teal',
 }
 
+/** Chart fill per status (donuts); matches the pill and dot colors above. */
+export const STATUS_CHART_COLOR: Record<PostStatus, string> = {
+  Planned: '#c9c1b5',
+  Draft: '#b7c0c0',
+  'In review': '#f59e0b',
+  Approved: 'var(--mint)',
+  'Revision requested': '#fb7185',
+  Scheduled: '#38bdf8',
+  Published: 'var(--teal)',
+}
+
 interface Props {
   status: PostStatus
   /** Client users see friendlier wording ("Needs your approval"). */

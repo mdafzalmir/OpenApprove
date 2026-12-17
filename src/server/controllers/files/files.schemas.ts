@@ -26,7 +26,11 @@ export const finalizeMediaSchema = z.object({
   postId: zOptionalId,
 })
 
-export const finalizeDocumentSchema = z.object({ key: objectKey, clientId: zId, title: zText(160, 'Title') })
+export const finalizeDocumentSchema = z.object({
+  key: objectKey,
+  clientId: zId,
+  title: zText(160, 'Title'),
+})
 
 export const abortSchema = z.object({ key: objectKey })
 

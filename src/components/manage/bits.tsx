@@ -9,11 +9,24 @@ import { APP_TIMEZONE } from '@/lib/constants/app'
 import { formatDay, isValidYmd } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 
-
 /** The one primary action of a management page (steering 01, rule 1). */
-export function AddButton({ label, onClick, className }: { label: string; onClick: () => void; className?: string }) {
+export function AddButton({
+  label,
+  onClick,
+  className,
+}: {
+  label: string
+  onClick: () => void
+  className?: string
+}) {
   return (
-    <Button onClick={onClick} className={cn('press h-11 rounded-xl bg-mint px-4 text-white shadow-sm hover:bg-mint/90', className)}>
+    <Button
+      onClick={onClick}
+      className={cn(
+        'press h-11 rounded-xl bg-mint px-4 text-white shadow-sm hover:bg-mint/90',
+        className,
+      )}
+    >
       <Plus className="size-4" aria-hidden />
       {label}
     </Button>
@@ -33,7 +46,12 @@ const TONES = {
 /** Small status label; always text, never color alone. */
 export function Pill({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap', TONES[tone])}>
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap',
+        TONES[tone],
+      )}
+    >
       <span aria-hidden className="size-1.5 rounded-full bg-current opacity-70" />
       {children}
     </span>
@@ -49,7 +67,11 @@ export function ClientName({ id }: { id: number | null }) {
 
 /** `Thu 17 Dec` for a `YYYY-MM-DD` day, or a dash. */
 export function Day({ ymd, withYear }: { ymd: string; withYear?: boolean }) {
-  return <span className="whitespace-nowrap tabular-nums">{ymd && isValidYmd(ymd) ? formatDay(ymd, { withYear }) : '—'}</span>
+  return (
+    <span className="whitespace-nowrap tabular-nums">
+      {ymd && isValidYmd(ymd) ? formatDay(ymd, { withYear }) : '—'}
+    </span>
+  )
 }
 
 /** Short date for an ISO timestamp, in the app's locale style. */
@@ -58,7 +80,13 @@ export function Timestamp({ iso }: { iso: string }) {
   if (Number.isNaN(date.getTime())) return <span>—</span>
   return (
     <time dateTime={iso} className="whitespace-nowrap tabular-nums">
-      {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: APP_TIMEZONE }).format(date)}
+      {new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: APP_TIMEZONE,
+      }).format(date)}
     </time>
   )
 }

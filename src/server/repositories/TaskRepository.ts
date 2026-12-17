@@ -68,10 +68,17 @@ export class TaskRepository extends TenantRepository {
    * Open tasks and how many of them are past due (two COUNT queries, no rows loaded).
    * @param clientId null for all clients (staff)
    */
-  async countOpen(clientId: number | null, today: string): Promise<{ open: number; overdue: number }> {
+  async countOpen(
+    clientId: number | null,
+    today: string,
+  ): Promise<{ open: number; overdue: number }> {
     const open: Where = { status: { equals: 'To do' } }
     const [all, late] = await Promise.all([
-      this.ctx.payload.count({ collection: 'tasks', where: this.scope(open, clientId), ...this.localOptions }),
+      this.ctx.payload.count({
+        collection: 'tasks',
+        where: this.scope(open, clientId),
+        ...this.localOptions,
+      }),
       this.ctx.payload.count({
         collection: 'tasks',
         where: this.scope({ and: [open, { dueDate: { less_than: ymdToIso(today) } }] }, clientId),
@@ -81,33 +88,71 @@ export class TaskRepository extends TenantRepository {
     return { open: all.totalDocs, overdue: late.totalDocs }
   }
 
+  /** @throws NotFoundError when missing or outside the caller's tenant */
+  async get(id: number): Promise<TaskDTO> {
+    return toDTO(await this.find(id))
+  }
+
   async create(input: TaskWriteInput): Promise<void> {
     this.assertClientInScope(input.clientId)
-    await guardPayload(() => this.ctx.payload.create({ collection: 'tasks', data: this.toData(input), depth: 0, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.create({
+        collection: 'tasks',
+        data: this.toData(input),
+        depth: 0,
+        ...this.localOptions,
+      }),
+    )
   }
 
   async update(id: number, input: TaskWriteInput): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.update({ collection: 'tasks', id, data: this.toData(input), depth: 0, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.update({
+        collection: 'tasks',
+        id,
+        data: this.toData(input),
+        depth: 0,
+        ...this.localOptions,
+      }),
+    )
   }
 
   async setStatus(id: number, status: TaskStatus): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.update({ collection: 'tasks', id, data: { status }, depth: 0, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.update({
+        collection: 'tasks',
+        id,
+        data: { status },
+        depth: 0,
+        ...this.localOptions,
+      }),
+    )
   }
 
   async delete(id: number): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'tasks', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'tasks', id, ...this.localOptions }),
+    )
   }
 
   async deleteByClient(clientId: number): Promise<void> {
     this.assertClientInScope(clientId)
-    await guardBulk(() => this.ctx.payload.delete({ collection: 'tasks', where: { client: { equals: clientId } }, ...this.localOptions }))
+    await guardBulk(() =>
+      this.ctx.payload.delete({
+        collection: 'tasks',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
+    )
   }
 
   private async find(id: number): Promise<Task> {
-    const doc = await this.ctx.payload.findByID({ collection: 'tasks', id, depth: 0, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'tasks', id, depth: 0, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     this.assertInScope(doc.client)
     return doc

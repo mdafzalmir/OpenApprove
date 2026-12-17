@@ -7,7 +7,11 @@ export type PostOrigin = 'calendar' | 'approvals'
  * Link to a post's page, nested under the tab it was opened from (so the sidebar keeps that
  * tab active). `view` remembers which calendar view to return to.
  */
-export function postHref(origin: PostOrigin, post: { id: number; clientId: number | null }, view?: 'month' | 'day'): string {
+export function postHref(
+  origin: PostOrigin,
+  post: { id: number; clientId: number | null },
+  view?: 'month' | 'day',
+): string {
   const params = new URLSearchParams()
   if (post.clientId !== null) params.set('client', String(post.clientId))
   if (view) params.set('view', view)

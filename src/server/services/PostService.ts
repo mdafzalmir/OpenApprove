@@ -9,14 +9,28 @@ import type { Actor } from '@/server/modules/context'
 import type { ClientRepository } from '@/server/repositories/ClientRepository'
 import type { PackageRepository } from '@/server/repositories/PackageRepository'
 import type { PostCommentRepository } from '@/server/repositories/PostCommentRepository'
-import type { PostListQuery, PostRepository, PostWriteInput } from '@/server/repositories/PostRepository'
+import type {
+  PostListQuery,
+  PostRepository,
+  PostWriteInput,
+} from '@/server/repositories/PostRepository'
 
 import { assertStaff } from './guards'
 
 export interface PostPorts {
   posts: Pick<
     PostRepository,
-    'list' | 'listInRange' | 'get' | 'create' | 'update' | 'setStatus' | 'delete' | 'mediaIds' | 'setMedia' | 'setLinks' | 'countByTypeInRange'
+    | 'list'
+    | 'listInRange'
+    | 'get'
+    | 'create'
+    | 'update'
+    | 'setStatus'
+    | 'delete'
+    | 'mediaIds'
+    | 'setMedia'
+    | 'setLinks'
+    | 'countByTypeInRange'
   >
   comments: Pick<PostCommentRepository, 'list' | 'create' | 'delete' | 'deleteByPost'>
   clients: Pick<ClientRepository, 'get'>
@@ -106,10 +120,15 @@ export class PostService {
    */
   async addLink(postId: number, url: string, label: string | null): Promise<void> {
     assertStaff(this.actor)
-    if (!isHttpUrl(url)) throw new ValidationError('Use a full link starting with https://', { url: ['Use a full link starting with https://'] })
+    if (!isHttpUrl(url))
+      throw new ValidationError('Use a full link starting with https://', {
+        url: ['Use a full link starting with https://'],
+      })
     const post = await this.ports.posts.get(postId)
     if (post.links.length >= MAX_CREATIVE_LINKS) {
-      throw new ConflictError(`A post can have up to ${MAX_CREATIVE_LINKS} links. Remove one first.`)
+      throw new ConflictError(
+        `A post can have up to ${MAX_CREATIVE_LINKS} links. Remove one first.`,
+      )
     }
     await this.ports.posts.setLinks(postId, [...post.links, { url: url.trim(), label }])
   }

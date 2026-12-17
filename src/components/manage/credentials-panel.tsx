@@ -42,14 +42,26 @@ export function CredentialsPanel({ credentials }: { credentials: CredentialsDTO 
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-muted-foreground">Temporary password</dt>
-          <dd className="font-mono text-base font-semibold tracking-wide select-all">{credentials.tempPassword}</dd>
+          <dd className="font-mono text-base font-semibold tracking-wide select-all">
+            {credentials.tempPassword}
+          </dd>
         </div>
       </dl>
-      <Button type="button" onClick={copy} className="press mt-4 h-11 w-full bg-mint text-white hover:bg-mint/90">
-        {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+      <Button
+        type="button"
+        onClick={copy}
+        className="press mt-4 h-11 w-full bg-mint text-white hover:bg-mint/90"
+      >
+        {copied ? (
+          <Check className="size-4" aria-hidden />
+        ) : (
+          <Copy className="size-4" aria-hidden />
+        )}
         {copied ? 'Copied' : 'Copy login details'}
       </Button>
-      <p className="mt-2 text-xs text-muted-foreground">Send these to the client. If they lose them, use Reset password to make new ones.</p>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Send these to the client. If they lose them, use Reset password to make new ones.
+      </p>
     </div>
   )
 }

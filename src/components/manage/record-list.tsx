@@ -34,7 +34,16 @@ interface Props<T> {
  * Management list: a table from 768px, stacked cards below (first column is the card title).
  * Tables on phones force sideways scrolling; cards do not.
  */
-export function RecordList<T>({ rows, columns, rowKey, onOpen, busyKey = null, actions, empty, bare }: Props<T>) {
+export function RecordList<T>({
+  rows,
+  columns,
+  rowKey,
+  onOpen,
+  busyKey = null,
+  actions,
+  empty,
+  bare,
+}: Props<T>) {
   if (rows.length === 0) {
     return (
       <EmptyState
@@ -67,7 +76,10 @@ export function RecordList<T>({ rows, columns, rowKey, onOpen, busyKey = null, a
     busyKey !== null && busyKey === rowKey(row) ? (
       <LoaderCircle className="size-4 animate-spin text-mint" aria-label="Opening" />
     ) : (
-      <ChevronRight className="size-4 text-muted-foreground/50 transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-mint" aria-hidden />
+      <ChevronRight
+        className="size-4 text-muted-foreground/50 transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-mint"
+        aria-hidden
+      />
     )
 
   return (
@@ -76,7 +88,11 @@ export function RecordList<T>({ rows, columns, rowKey, onOpen, busyKey = null, a
         <thead className="border-b border-line bg-paper/60 text-left text-[11px] tracking-wider text-muted-foreground uppercase">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cn('px-4 py-2.5 font-medium first:pl-5', c.className)}>
+              <th
+                key={c.key}
+                scope="col"
+                className={cn('px-4 py-2.5 font-medium first:pl-5', c.className)}
+              >
                 {c.header}
               </th>
             ))}
@@ -99,7 +115,8 @@ export function RecordList<T>({ rows, columns, rowKey, onOpen, busyKey = null, a
               {...openProps(row)}
               className={cn(
                 'group/row border-b border-line last:border-0',
-                onOpen && 'cursor-pointer transition-colors hover:bg-mint/4 focus-visible:bg-mint/5',
+                onOpen &&
+                  'cursor-pointer transition-colors hover:bg-mint/4 focus-visible:bg-mint/5',
               )}
             >
               {columns.map((c) => (
@@ -108,7 +125,11 @@ export function RecordList<T>({ rows, columns, rowKey, onOpen, busyKey = null, a
                 </td>
               ))}
               {actions ? (
-                <td className="px-4 py-2 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                <td
+                  className="px-4 py-2 text-right whitespace-nowrap"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                >
                   {actions(row)}
                 </td>
               ) : null}

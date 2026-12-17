@@ -23,7 +23,10 @@ export async function updateRequestAction(formData: FormData): Promise<ActionRes
 }
 
 /** One-click "Mark done" / "Reopen". */
-export async function setRequestStatusAction(id: number, status: AssetRequestStatus): Promise<ActionResult<null>> {
+export async function setRequestStatusAction(
+  id: number,
+  status: AssetRequestStatus,
+): Promise<ActionResult<null>> {
   return staffMutation(async (c) => {
     const input = requestStatusSchema.parse({ id, status })
     await c.requests.setStatus(input.id, input.status)

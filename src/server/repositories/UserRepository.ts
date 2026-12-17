@@ -26,6 +26,8 @@ export interface UserCreateInput {
   role: Role
   clientId: number | null
   password: string
+  /** True when `password` is a temporary one the person must replace. */
+  mustChangePassword?: boolean
 }
 
 /** Login accounts. Staff-only data: the service guards every call. */
@@ -37,6 +39,7 @@ export class UserRepository extends TenantRepository {
     role: u.role,
     clientId: relId(u.client),
     createdAt: u.createdAt,
+    mustChangePassword: u.mustChangePassword ?? false,
     isSelf: u.id === this.ctx.userId,
   })
 
@@ -50,7 +53,11 @@ export class UserRepository extends TenantRepository {
       : null
     const result = await this.ctx.payload.find({
       collection: 'users',
-      where: allOf(searchWhere(['name', 'email'], query.search), query.role ? { role: { equals: query.role } } : null, clientFilter),
+      where: allOf(
+        searchWhere(['name', 'email'], query.search),
+        query.role ? { role: { equals: query.role } } : null,
+        clientFilter,
+      ),
       sort: ['role', 'email'],
       limit: MANAGE_PAGE_SIZE,
       page: query.page ?? 1,
@@ -62,7 +69,9 @@ export class UserRepository extends TenantRepository {
 
   /** @throws NotFoundError */
   async get(id: number): Promise<UserDTO> {
-    const doc = await this.ctx.payload.findByID({ collection: 'users', id, depth: 0, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'users', id, depth: 0, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     return this.toDTO(doc)
   }
@@ -97,6 +106,19 @@ export class UserRepository extends TenantRepository {
     return map
   }
 
+  /**
+   * True when `password` is the current password of `email`. Uses Payload's own check, so
+   * wrong tries count towards the account lock like a normal login.
+   */
+  async verifyPassword(email: string, password: string): Promise<boolean> {
+    try {
+      const result = await this.ctx.payload.login({ collection: 'users', data: { email, password } })
+      return Boolean(result.user)
+    } catch {
+      return false
+    }
+  }
+
   countStaff(): Promise<number> {
     return this.ctx.payload
       .count({ collection: 'users', where: { role: { equals: 'staff' } }, ...this.localOptions })
@@ -113,6 +135,7 @@ export class UserRepository extends TenantRepository {
           role: input.role,
           client: input.role === 'client' ? input.clientId : null,
           password: input.password,
+          mustChangePassword: input.mustChangePassword ?? false,
         },
         depth: 0,
         ...this.localOptions,
@@ -121,7 +144,15 @@ export class UserRepository extends TenantRepository {
     return this.toDTO(doc)
   }
 
-  async update(id: number, input: { name?: string | null; email?: string; password?: string }): Promise<void> {
+  async update(
+    id: number,
+    input: {
+      name?: string | null
+      email?: string
+      password?: string
+      mustChangePassword?: boolean
+    },
+  ): Promise<void> {
     await this.get(id)
     await guardPayload(() =>
       this.ctx.payload.update({
@@ -131,6 +162,9 @@ export class UserRepository extends TenantRepository {
           ...(input.name !== undefined ? { name: input.name } : {}),
           ...(input.email !== undefined ? { email: input.email.trim().toLowerCase() } : {}),
           ...(input.password !== undefined ? { password: input.password } : {}),
+          ...(input.mustChangePassword !== undefined
+            ? { mustChangePassword: input.mustChangePassword }
+            : {}),
         },
         depth: 0,
         ...this.localOptions,
@@ -140,12 +174,18 @@ export class UserRepository extends TenantRepository {
 
   async delete(id: number): Promise<void> {
     await this.get(id)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'users', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'users', id, ...this.localOptions }),
+    )
   }
 
   async deleteByClient(clientId: number): Promise<void> {
     await guardBulk(() =>
-      this.ctx.payload.delete({ collection: 'users', where: { client: { equals: clientId } }, ...this.localOptions }),
+      this.ctx.payload.delete({
+        collection: 'users',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
     )
   }
 }

@@ -6,16 +6,16 @@ How staff and clients use SMM Portal day to day. For installing it, see the [REA
 
 Everything happens in the workspace (`/workspace`). Staff never need the Payload admin panel (`/admin`); it stays available as a fallback for developers.
 
-| Staff tab | What you do there |
-|---|---|
-| Overview | Agency totals (All clients) or one client's month: views, reach, engagement, what is waiting, package progress, next 7 days |
-| Clients | Add, edit and delete clients. Change package, status, Meta details. Create a login or reset its password |
-| Calendar | Month grid and day view of a client's content. Click a day to add content; click an item to open its page |
-| Approvals | Creatives waiting on the client and ones they asked to change. With "All clients" selected, each client shows how many need you |
-| Files | **From the client**: asset requests and what they uploaded. **Share to client**: documents they can download |
-| Tasks | To-dos for you or the client |
-| Performance | 12-month charts and the monthly numbers (add or edit a month) |
-| Settings | Agency details, packages, activity log |
+| Staff tab   | What you do there                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Overview    | Agency totals (All clients) or one client's month: views, reach, engagement, what is waiting, package progress, next 7 days     |
+| Clients     | Add, edit and delete clients. Change package, status, Meta details. Create a login or reset its password                        |
+| Calendar    | Month grid and day view of a client's content. Click a day to add content; click an item to open its page                       |
+| Approvals   | Creatives waiting on the client and ones they asked to change. With "All clients" selected, each client shows how many need you |
+| Files       | **From the client**: asset requests and what they uploaded. **Share to client**: documents they can download                    |
+| Tasks       | To-dos for you or the client                                                                                                    |
+| Performance | 12-month charts and the monthly numbers (add or edit a month)                                                                   |
+| Settings    | Agency details, packages, activity log                                                                                          |
 
 Quick adds and edits open in a pop-up. A post opens on its own page (from Calendar or Approvals) with its creatives, details and comments. Deleting always asks first.
 
@@ -23,58 +23,120 @@ Quick adds and edits open in a pop-up. A post opens on its own page (from Calend
 
 Hover a sidebar item and press **+** to open its "add" pop-up from anywhere. The client switcher also has **Add client**.
 
-| | Staff | Client |
-|---|---|---|
-| Sees | All clients | Only their own business |
-| Approve / ask for changes | Yes | Yes, on posts waiting for them |
-| Upload files | Yes | Yes, but can never edit or delete a file |
-| Download documents | Yes | Yes |
-| Clients, packages, settings | Yes | No |
+|                             | Staff       | Client                                   |
+| --------------------------- | ----------- | ---------------------------------------- |
+| Sees                        | All clients | Only their own business                  |
+| Approve / ask for changes   | Yes         | Yes, on posts waiting for them           |
+| Upload files                | Yes         | Yes, but can never edit or delete a file |
+| Download documents          | Yes         | Yes                                      |
+| Clients, packages, settings | Yes         | No                                       |
 
-## First-time setup (staff, about 5 minutes)
+## First-time setup
 
-`pnpm quickstart` starts the portal with three demo clients so every tab has something to look at. When you are ready for real clients, open **Settings** and press **Remove demo data**: the demo clients and all their posts, files, tasks and numbers are deleted, your agency details and packages stay, and the demo data is never added again. The demo staff login is kept so you can still sign in; give it a new password.
+### 1. Create your staff account (2 minutes)
 
-1. **Settings → Agency**: agency name, tagline, WhatsApp number and the default note clients see on approvals.
-2. **Settings → Packages**: keep 1 to 5 packages, each with Reels, Posts, Carousels and Stories per 30-day cycle and the included services.
-3. **Clients → Add client**: pick a package (its deliverables show right away), fill in name, login email and start date. One click creates the client, their login and a 30-day calendar. Copy the login details from the pop-up and send them on WhatsApp. The password is shown only once; use **Reset password** in the client's pop-up if it is lost.
+**New installation (no demo data):**
+1. Visit `/setup` in your browser
+2. Fill in: name, email, password (minimum 8 characters)
+3. Click **Create account**
+4. You're automatically logged in as staff
 
-## Daily use: staff
+**With demo data:**
+1. Log in as `staff@example.com` / `demo-staff-2026`
+2. Open **Settings → Remove demo data** when ready
+3. The demo staff login is kept—change its email/password in **Settings**
 
-1. Log in. You land on **Overview**.
-2. Use the **client switcher** at the top to pick a client, or "All clients" for agency-wide totals. Your choice is remembered.
-3. Move between tabs in the sidebar (desktop) or the bottom bar (phone). On a phone, Files, Tasks, Performance and Settings are under **More**. Clicking the tab you are already on does nothing.
-4. Collapse the sidebar with the button at its bottom, or `Ctrl/Cmd + B`. It stays collapsed next time.
-5. Badges show what needs you: **Approvals** counts posts where the client asked for changes. **Files** counts open asset requests.
-6. To send a creative for approval: **Approvals → Upload for approval**, fill in title, date and type, then add the file or link on the page that opens. Or open any calendar item and press **Send for approval**.
+### 2. Configure agency details (3 minutes)
 
-## Daily use: client
+1. **Settings → Agency:**
+   - Agency name and tagline
+   - WhatsApp number for client support
+   - Default approval instructions for clients
 
-1. Open the link you were sent and log in with your email and password. You stay logged in for 30 days.
-2. You land on **Approvals**. The badge shows how many posts need your answer.
-3. **Uploads** lists files the agency needs from you (Phase 4).
-4. **Documents** holds contracts and reports to download (Phase 4).
-5. On a phone, **More** has Performance, Tasks and Log out.
+2. **Settings → Packages:**
+   - Keep 1–5 packages
+   - Set Reels, Posts, Carousels, Stories per 30-day cycle
+   - List included services
+
+### 3. Add your first client (1 minute)
+
+**Clients → Add client:**
+1. Pick a package (deliverables preview appears)
+2. Fill: business name, login email, start date
+3. Click **Add client**
+4. Copy the temporary password (shown once)
+5. Send login details via WhatsApp
+
+The client's 30-day calendar is auto-generated. Their password is temporary—they'll set their own on first login.
+
+## Daily workflow: staff
+
+1. **Log in** → land on Overview
+2. **Pick a client** (top switcher) or view "All clients"
+3. **Navigate:** sidebar (desktop) or bottom bar (mobile)
+   - Mobile: Files, Tasks, Performance, Settings under **More**
+4. **Badges show pending work:**
+   - Approvals: posts needing changes
+   - Files: open asset requests
+5. **Send for approval:**
+   - **Approvals → Upload for approval** OR
+   - Open calendar item → **Send for approval**
+6. **Keyboard:** `Ctrl/Cmd + B` toggles sidebar
+
+## Daily workflow: client
+
+1. **First login:**
+   - Yellow bar prompts **Set my password**
+   - Enter new password twice → saves and signs out other devices
+   - Forgot password? Use **Forgot your password?** on login—sends WhatsApp message to staff
+
+2. **Dashboard (Overview):**
+   - Pending approvals (badge count)
+   - Upcoming posts
+   - Latest performance metrics
+
+3. **Approve content:**
+   - **Approvals** tab → review posts
+   - Click **Approve** or **Ask for changes**
+   - Add comments for revision requests
+
+4. **Upload files:**
+   - **Uploads** tab → open requests
+   - Some allow multiple files, others one
+
+5. **Access documents:**
+   - **Documents** tab → contracts, reports
+   - Download as needed
+
+6. **Mobile navigation:**
+   - Bottom bar: Approvals, Calendar, Uploads, Overview
+   - **More**: Documents, Performance, Tasks, Log out
 
 ## Smart defaults
 
-| Where | Default |
-|---|---|
-| Any new date or deadline | Today + 2 days (India time, `Asia/Kolkata`) |
-| Platforms | Instagram + Facebook |
-| New calendar item status | Draft |
-| Note to client on approvals | "Please review the creative and approve or share edits." |
-| New client status | Onboarding |
-| Max upload size | 100 MB |
+All configurable in `src/lib/constants/`:
 
-All defaults live in `src/lib/constants/`. For example, change `UPLOAD_MAX_BYTES` in `src/lib/constants/uploads.ts`.
+| Setting                  | Default                                                  | Constant file       |
+| ------------------------ | -------------------------------------------------------- | ------------------- |
+| New date/deadline        | Today + 2 days (`Asia/Kolkata`)                          | `dates.ts`          |
+| Platforms                | Instagram + Facebook                                     | `content.ts`        |
+| Calendar item status     | Draft                                                    | `content.ts`        |
+| Approval note to client  | "Please review the creative and approve or share edits." | Settings (editable) |
+| Client status            | Onboarding                                               | `content.ts`        |
+| Max upload size          | 100 MB                                                   | `uploads.ts`        |
+| Min password length      | 8 characters                                             | `manage.ts`         |
+| Session duration         | 30 days                                                  | `app.ts`            |
 
 ## Saving a client's Meta token
 
-In **Clients** → open the client → **Meta (Facebook & Instagram)**:
+**Clients → [select client] → Meta (Facebook & Instagram):**
 
-- Paste the Page ID, Instagram User ID and Page access token, then save. How to get them: [meta-graph-api.md](meta-graph-api.md).
-- The token is encrypted and never shown again. Only its last 4 characters appear under "Saved token".
-- To replace it, paste a new one. To remove it, tick "Remove the saved token" and save.
+1. Paste: Page ID, Instagram User ID, Page access token
+2. Click **Save**
+3. Token is encrypted—only last 4 digits visible as "Saved token"
+4. **To replace:** Paste new token
+5. **To remove:** Check "Remove the saved token" → Save
 
-Automatic syncing arrives in Phase 5. Until then, type monthly numbers in **Performance → Add month**.
+Get token details: [meta-graph-api.md](meta-graph-api.md)
+
+Currently add monthly metrics manually in **Performance → Add month**. Auto-sync coming in Phase 5.

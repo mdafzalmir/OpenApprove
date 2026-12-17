@@ -35,7 +35,13 @@ export class SettingsRepository {
 
   /** Remembers that the demo data was removed. Callers must check the actor is staff. */
   async markDemoDataRemoved(): Promise<void> {
-    await guardPayload(() => this.payload.updateGlobal({ slug: 'settings', data: { demoDataRemoved: true }, overrideAccess: true }))
+    await guardPayload(() =>
+      this.payload.updateGlobal({
+        slug: 'settings',
+        data: { demoDataRemoved: true },
+        overrideAccess: true,
+      }),
+    )
   }
 
   /** Saves the settings. Callers must check the actor is staff (SettingsService does). */

@@ -13,10 +13,16 @@ export interface PerformanceTabDTO {
 }
 
 /** Staff Performance tab: 12-month charts plus the editable monthly rows. */
-export async function getPerformanceTab(clientId: number, raw: RawSearchParams): Promise<PerformanceTabDTO> {
+export async function getPerformanceTab(
+  clientId: number,
+  raw: RawSearchParams,
+): Promise<PerformanceTabDTO> {
   const container = await staffContainer('/workspace/performance')
   const { page } = listParams(raw)
   const today = todayYmd()
-  const [insights, list] = await Promise.all([container.insights.performance(clientId, today), container.metrics.list({ clientId, page })])
+  const [insights, list] = await Promise.all([
+    container.insights.performance(clientId, today),
+    container.metrics.list({ clientId, page }),
+  ])
   return { insights, list, currentMonth: monthKey(today) }
 }

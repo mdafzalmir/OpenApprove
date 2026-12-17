@@ -1,24 +1,30 @@
 'use client'
 
-import { Building, FlaskConical, History, Package, Pencil, Trash2 } from 'lucide-react'
+import { Building, FlaskConical, History, KeyRound, Package, Pencil, Trash2 } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
+import { useWorkspace } from '@/components/shell/workspace-provider'
 import { Button } from '@/components/ui/button'
+import { MIN_PASSWORD_LENGTH } from '@/lib/constants/manage'
+import { changeOwnPasswordAction } from '@/server/controllers/account/account.actions'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { removeDemoDataAction, updateSettingsAction } from '@/server/controllers/settings/settings.actions'
+import {
+  removeDemoDataAction,
+  updateSettingsAction,
+} from '@/server/controllers/settings/settings.actions'
 import type { SettingsTabDTO } from '@/server/controllers/settings/settings.queries'
 import type { ActivityDTO, AgencySettingsDTO } from '@/server/dto'
 
 import { ClientName, Pill, Timestamp } from '../bits'
 import { ConfirmDialog } from '../confirm-dialog'
-import { FieldRow, TextAreaField, TextField } from '../fields'
-import { FormDialog } from '../form-dialog'
+import { FieldRow, PasswordField, TextAreaField, TextField } from '../fields'
+import { ActionForm, FormDialog, SubmitButton } from '../form-dialog'
 import { ListToolbar, Pager } from '../list-toolbar'
 import { RecordList } from '../record-list'
 import { PackagesPanel } from './packages-panel'
 
-const SECTIONS = ['agency', 'packages', 'activity'] as const
+const SECTIONS = ['agency', 'packages', 'account', 'activity'] as const
 type Section = (typeof SECTIONS)[number]
 
 /**
@@ -64,11 +70,13 @@ function DemoDataCard({ clients }: { clients: SettingsTabDTO['demo']['clients'] 
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="font-sans text-base font-semibold text-ink">You are looking at demo data</h2>
         <p className="mt-1 text-sm text-ink/80">
-          {clients.map((c) => c.name).join(', ')} and their posts, approvals, requests, tasks and numbers were added so you can try
-          the portal. When you are ready for real clients, remove them in one click. Your agency details and packages stay.
+          {clients.map((c) => c.name).join(', ')} and their posts, approvals, requests, tasks and
+          numbers were added so you can try the portal. When you are ready for real clients, remove
+          them in one click. Your agency details and packages stay.
         </p>
         <p className="mt-1.5 text-xs text-muted-foreground">
-          The demo staff login (staff@example.com) is kept so you can still sign in. Give it a new password before you invite anyone.
+          The demo staff login (staff@example.com) is kept so you can still sign in. Give it a new
+          password before you invite anyone.
         </p>
       </div>
       <Button
@@ -92,7 +100,15 @@ function DemoDataCard({ clients }: { clients: SettingsTabDTO['demo']['clients'] 
   )
 }
 
-function SettingsSections({ section, choose, data }: { section: Section; choose: (next: string) => void; data: SettingsTabDTO }) {
+function SettingsSections({
+  section,
+  choose,
+  data,
+}: {
+  section: Section
+  choose: (next: string) => void
+  data: SettingsTabDTO
+}) {
   return (
     <Tabs value={section} onValueChange={choose} className="gap-5">
       <TabsList className="h-auto! w-full [scrollbar-width:none] justify-start gap-1 overflow-x-auto overflow-y-hidden rounded-xl border border-line bg-white p-1 sm:w-fit [&::-webkit-scrollbar]:hidden">
@@ -109,6 +125,12 @@ function SettingsSections({ section, choose, data }: { section: Section; choose:
           <Package aria-hidden /> Packages
         </TabsTrigger>
         <TabsTrigger
+          value="account"
+          className="h-9 rounded-lg px-3 data-[state=active]:bg-mint/10 data-[state=active]:text-teal"
+        >
+          <KeyRound aria-hidden /> My account
+        </TabsTrigger>
+        <TabsTrigger
           value="activity"
           className="h-9 rounded-lg px-3 data-[state=active]:bg-mint/10 data-[state=active]:text-teal"
         >
@@ -120,6 +142,9 @@ function SettingsSections({ section, choose, data }: { section: Section; choose:
       </TabsContent>
       <TabsContent value="packages">
         <PackagesPanel packages={data.packages} />
+      </TabsContent>
+      <TabsContent value="account">
+        <AccountPanel />
       </TabsContent>
       <TabsContent value="activity">
         <ActivityPanel activity={data.activity} />
@@ -210,6 +235,46 @@ function AgencyPanel({ settings }: { settings: AgencySettingsDTO }) {
           hint="Pre-filled on every new post. You can change it per post."
         />
       </FormDialog>
+    </section>
+  )
+}
+
+/** Staff: change your own password at any time (the current one is checked first). */
+function AccountPanel() {
+  const { shell } = useWorkspace()
+  // A new key after each save empties the password boxes.
+  const [formKey, setFormKey] = useState(0)
+
+  return (
+    <section className="rounded-2xl border border-line bg-white p-5">
+      <h2 className="text-xl">Change password</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        You log in as <span className="font-medium text-ink">{shell.session.email}</span>. Saving signs you out on your other devices.
+      </p>
+      <ActionForm
+        key={formKey}
+        action={changeOwnPasswordAction}
+        successMessage="Password changed"
+        onSuccess={() => setFormKey((k) => k + 1)}
+        className="mt-5 max-w-md"
+        footer={(pending) => (
+          <div>
+            <SubmitButton pending={pending}>Save password</SubmitButton>
+          </div>
+        )}
+      >
+        <input type="hidden" name="username" value={shell.session.email} autoComplete="username" readOnly />
+        <PasswordField label="Current password" name="current" autoComplete="current-password" required />
+        <PasswordField
+          label="New password"
+          name="password"
+          autoComplete="new-password"
+          required
+          minLength={MIN_PASSWORD_LENGTH}
+          hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+        />
+        <PasswordField label="Type it again" name="confirm" autoComplete="new-password" required />
+      </ActionForm>
     </section>
   )
 }

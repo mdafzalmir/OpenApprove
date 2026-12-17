@@ -7,7 +7,12 @@ import { z } from 'zod'
 import { SEARCH_MAX_LENGTH } from '@/lib/constants/manage'
 import { runAction, type ActionResult } from '@/server/action-result'
 import { createContainer, type Container } from '@/server/modules/container'
-import { requireSessionOrRedirect, requireStaff, toActor, type Actor } from '@/server/modules/context'
+import {
+  requireSessionOrRedirect,
+  requireStaff,
+  toActor,
+  type Actor,
+} from '@/server/modules/context'
 import { LANDING_PATH } from '@/server/services/AuthService'
 
 import { zPage, zSearch } from './fields'
@@ -51,7 +56,9 @@ export function revalidateWorkspace(): void {
  * For staff actions: requires staff, runs `fn` with the container, converts errors to an
  * ActionResult, and revalidates the workspace on success.
  */
-export async function staffMutation<T>(fn: (c: Container, actor: Actor) => Promise<T>): Promise<ActionResult<T>> {
+export async function staffMutation<T>(
+  fn: (c: Container, actor: Actor) => Promise<T>,
+): Promise<ActionResult<T>> {
   const result = await runAction(async () => {
     const ctx = await requireStaff()
     return fn(createContainer(ctx), toActor(ctx))

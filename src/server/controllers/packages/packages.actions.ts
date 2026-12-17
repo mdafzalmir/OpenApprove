@@ -6,8 +6,12 @@ import { formObject, zId } from '../shared/fields'
 import { staffMutation } from '../shared/staff'
 import { packageSchema, updatePackageSchema } from './packages.schemas'
 
-export async function createPackageAction(formData: FormData): Promise<ActionResult<{ id: number }>> {
-  return staffMutation(async (c) => ({ id: await c.packages.create(packageSchema.parse(formObject(formData))) }))
+export async function createPackageAction(
+  formData: FormData,
+): Promise<ActionResult<{ id: number }>> {
+  return staffMutation(async (c) => ({
+    id: await c.packages.create(packageSchema.parse(formObject(formData))),
+  }))
 }
 
 export async function updatePackageAction(formData: FormData): Promise<ActionResult<null>> {

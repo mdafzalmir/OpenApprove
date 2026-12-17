@@ -6,7 +6,8 @@
  * Anything else is shown as a plain "Open link" card.
  */
 
-export type EmbedKind = 'youtube' | 'vimeo' | 'drive' | 'instagram' | 'facebook' | 'loom' | 'image' | 'video' | 'link'
+export type EmbedKind =
+  'youtube' | 'vimeo' | 'drive' | 'instagram' | 'facebook' | 'loom' | 'image' | 'video' | 'link'
 
 export interface Embed {
   kind: EmbedKind
@@ -49,14 +50,28 @@ function youtube(url: URL): Embed | null {
     } else if (seg[0] === 'embed' || seg[0] === 'live') id = safeId(seg[1])
   }
   if (!id) return null
-  return { kind: 'youtube', provider: 'YouTube', src: `https://www.youtube-nocookie.com/embed/${id}`, aspect: vertical ? 'vertical' : 'video', href: url.href }
+  return {
+    kind: 'youtube',
+    provider: 'YouTube',
+    src: `https://www.youtube-nocookie.com/embed/${id}`,
+    aspect: vertical ? 'vertical' : 'video',
+    href: url.href,
+  }
 }
 
 function vimeo(url: URL): Embed | null {
   const h = host(url)
   if (h !== 'vimeo.com' && h !== 'player.vimeo.com') return null
   const id = segments(url).find((s) => /^\d{5,12}$/.test(s))
-  return id ? { kind: 'vimeo', provider: 'Vimeo', src: `https://player.vimeo.com/video/${id}`, aspect: 'video', href: url.href } : null
+  return id
+    ? {
+        kind: 'vimeo',
+        provider: 'Vimeo',
+        src: `https://player.vimeo.com/video/${id}`,
+        aspect: 'video',
+        href: url.href,
+      }
+    : null
 }
 
 function drive(url: URL): Embed | null {
@@ -64,7 +79,15 @@ function drive(url: URL): Embed | null {
   const seg = segments(url)
   const fileIndex = seg.indexOf('d')
   const id = safeId(seg[0] === 'file' && fileIndex === 1 ? seg[2] : url.searchParams.get('id'))
-  return id ? { kind: 'drive', provider: 'Google Drive', src: `https://drive.google.com/file/d/${id}/preview`, aspect: 'video', href: url.href } : null
+  return id
+    ? {
+        kind: 'drive',
+        provider: 'Google Drive',
+        src: `https://drive.google.com/file/d/${id}/preview`,
+        aspect: 'video',
+        href: url.href,
+      }
+    : null
 }
 
 function instagram(url: URL): Embed | null {
@@ -74,14 +97,21 @@ function instagram(url: URL): Embed | null {
   const code = i >= 0 ? safeId(seg[i + 1]) : null
   if (!code) return null
   const type = seg[i] === 'p' ? 'p' : seg[i] === 'tv' ? 'tv' : 'reel'
-  return { kind: 'instagram', provider: 'Instagram', src: `https://www.instagram.com/${type}/${code}/embed/`, aspect: 'vertical', href: url.href }
+  return {
+    kind: 'instagram',
+    provider: 'Instagram',
+    src: `https://www.instagram.com/${type}/${code}/embed/`,
+    aspect: 'vertical',
+    href: url.href,
+  }
 }
 
 function facebook(url: URL): Embed | null {
   const h = host(url)
   if (h !== 'facebook.com' && h !== 'fb.watch' && h !== 'business.facebook.com') return null
   const path = url.pathname
-  const isVideo = h === 'fb.watch' || /\/(videos|reel|watch)\b/.test(path) || url.searchParams.has('v')
+  const isVideo =
+    h === 'fb.watch' || /\/(videos|reel|watch)\b/.test(path) || url.searchParams.has('v')
   // Facebook's own plugin endpoints take the original link as a parameter.
   const clean = new URL(url.href)
   clean.hash = ''
@@ -99,7 +129,15 @@ function loom(url: URL): Embed | null {
   if (host(url) !== 'loom.com') return null
   const seg = segments(url)
   const id = seg[0] === 'share' || seg[0] === 'embed' ? safeId(seg[1]) : null
-  return id ? { kind: 'loom', provider: 'Loom', src: `https://www.loom.com/embed/${id}`, aspect: 'video', href: url.href } : null
+  return id
+    ? {
+        kind: 'loom',
+        provider: 'Loom',
+        src: `https://www.loom.com/embed/${id}`,
+        aspect: 'video',
+        href: url.href,
+      }
+    : null
 }
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif)$/i
@@ -107,8 +145,10 @@ const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i
 
 function directFile(url: URL): Embed | null {
   if (url.protocol !== 'https:') return null
-  if (IMAGE_EXT.test(url.pathname)) return { kind: 'image', provider: host(url), src: url.href, aspect: 'square', href: url.href }
-  if (VIDEO_EXT.test(url.pathname)) return { kind: 'video', provider: host(url), src: url.href, aspect: 'video', href: url.href }
+  if (IMAGE_EXT.test(url.pathname))
+    return { kind: 'image', provider: host(url), src: url.href, aspect: 'square', href: url.href }
+  if (VIDEO_EXT.test(url.pathname))
+    return { kind: 'video', provider: host(url), src: url.href, aspect: 'video', href: url.href }
   return null
 }
 
@@ -120,7 +160,8 @@ export function toEmbed(raw: string): Embed {
   } catch {
     return { kind: 'link', provider: 'Link', src: null, aspect: 'video', href: raw }
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return { kind: 'link', provider: 'Link', src: null, aspect: 'video', href: '#' }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    return { kind: 'link', provider: 'Link', src: null, aspect: 'video', href: '#' }
   return (
     youtube(url) ??
     vimeo(url) ??
@@ -128,6 +169,12 @@ export function toEmbed(raw: string): Embed {
     instagram(url) ??
     facebook(url) ??
     loom(url) ??
-    directFile(url) ?? { kind: 'link', provider: host(url), src: null, aspect: 'video', href: url.href }
+    directFile(url) ?? {
+      kind: 'link',
+      provider: host(url),
+      src: null,
+      aspect: 'video',
+      href: url.href,
+    }
   )
 }

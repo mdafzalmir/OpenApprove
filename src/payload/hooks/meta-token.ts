@@ -30,7 +30,12 @@ function encryptionKey(): Buffer {
   }
 }
 
-export const protectMetaToken: CollectionBeforeChangeHook = ({ data, originalDoc, operation, req }) => {
+export const protectMetaToken: CollectionBeforeChangeHook = ({
+  data,
+  originalDoc,
+  operation,
+  req,
+}) => {
   if (req.context[SKIP_KEY]) return data
 
   const typed = typeof data.metaAccessToken === 'string' ? data.metaAccessToken.trim() : ''
@@ -51,7 +56,11 @@ export const protectMetaToken: CollectionBeforeChangeHook = ({ data, originalDoc
   if (!typed) return data
 
   if (operation === 'update' && originalDoc?.id !== undefined) {
-    data.metaAccessTokenEncrypted = encryptSecret(typed, encryptionKey(), metaTokenContext(originalDoc.id))
+    data.metaAccessTokenEncrypted = encryptSecret(
+      typed,
+      encryptionKey(),
+      metaTokenContext(originalDoc.id),
+    )
     data.metaTokenHint = secretHint(typed)
   } else {
     encryptionKey() // fail before the record is created if the key is missing
@@ -60,7 +69,11 @@ export const protectMetaToken: CollectionBeforeChangeHook = ({ data, originalDoc
   return data
 }
 
-export const finishMetaTokenOnCreate: CollectionAfterChangeHook = async ({ doc, operation, req }) => {
+export const finishMetaTokenOnCreate: CollectionAfterChangeHook = async ({
+  doc,
+  operation,
+  req,
+}) => {
   const typed = req.context[CONTEXT_KEY]
   if (operation !== 'create' || typeof typed !== 'string' || !typed) return doc
   delete req.context[CONTEXT_KEY]

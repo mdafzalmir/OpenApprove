@@ -1,7 +1,14 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { createContext, useCallback, useContext, useMemo, useTransition, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useTransition,
+  type ReactNode,
+} from 'react'
 
 import { COOKIES } from '@/lib/constants/app'
 import { ALL_CLIENTS, resolveSelectedClientId } from '@/lib/workspace/selection'
@@ -84,7 +91,9 @@ export function WorkspaceProvider({ shell, children }: { shell: ShellDTO; childr
       navItems: NAV_ITEMS[shell.session.role],
       activeTab: tabFromPath(pathname),
       selectedClient,
-      badges: selectedClient ? (shell.badges.byClient[selectedClient.id] ?? { approvals: 0, requests: 0 }) : shell.badges.all,
+      badges: selectedClient
+        ? (shell.badges.byClient[selectedClient.id] ?? { approvals: 0, requests: 0 })
+        : shell.badges.all,
       hrefFor,
       selectClient,
       switching,

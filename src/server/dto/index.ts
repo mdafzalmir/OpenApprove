@@ -4,6 +4,7 @@ import type { PackageOptionDTO } from './manage'
 
 export * from './insights'
 export * from './manage'
+export * from './portal'
 
 /** Serializable view models returned by controller queries (steering 03, rule 3). */
 
@@ -13,6 +14,8 @@ export interface SessionDTO {
   email: string
   role: Role
   clientId: number | null
+  /** Logged in with a temporary password: the workspace asks them to set their own. */
+  mustChangePassword: boolean
 }
 
 export interface ClientOptionDTO {

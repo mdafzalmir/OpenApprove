@@ -60,6 +60,8 @@ export function toFileSummary(doc: FileLike): FileSummaryDTO {
 }
 
 /** Populated relationship values only (ids are skipped). */
-export function populated<T extends { id: number }>(values: ReadonlyArray<number | T> | null | undefined): T[] {
+export function populated<T extends { id: number }>(
+  values: ReadonlyArray<number | T> | null | undefined,
+): T[] {
   return (values ?? []).filter((v): v is T => typeof v === 'object' && v !== null)
 }

@@ -1,95 +1,96 @@
 # Connecting a database
 
-SMM Portal needs PostgreSQL 15 or newer. Pick **one** option:
+SMM Portal needs PostgreSQL 15+. Choose one:
 
-- [Option A: Supabase](#option-a-supabase-free-cloud-recommended) (free cloud database, also what production uses)
-- [Option B: PostgreSQL on your computer](#option-b-postgresql-on-your-computer) (works offline)
+- [Supabase](#supabase-free-cloud) (free, cloud-hosted, recommended)
+- [Local PostgreSQL](#local-postgresql) (offline development)
 
-When done, go back to the [README](../README.md#5-create-the-tables-and-demo-data) and run `pnpm migrate`.
+After setup, return to [README](../README.md#3-get-the-database-ready-then-start) and run `pnpm prestart`.
 
 ---
 
-## Option A: Supabase (free cloud, recommended)
+## Supabase (free cloud)
 
-### 1. Create the project
+### 1. Create project
 
-1. Sign up at [supabase.com](https://supabase.com) and click **New project**.
-2. Fill in:
-   - **Name:** `smm-portal` (anything is fine)
-   - **Database password:** click **Generate a password**, then **copy it somewhere safe**. You need it in step 3.
-   - **Region:** the one closest to your clients (for India: `South Asia (Mumbai)`).
-3. Click **Create new project** and wait about 2 minutes.
+1. Sign up at [supabase.com](https://supabase.com)
+2. Click **New project**
+3. Fill in:
+   - **Name:** `smm-portal`
+   - **Password:** Generate and copy (save this!)
+   - **Region:** Closest to users (India: `South Asia (Mumbai)`)
+4. **Create new project** (takes ~2 min)
 
-### 2. Copy the two connection strings
+### 2. Get connection strings
 
-1. Open the project and click **Connect** at the top of the page.
-2. Find **Transaction pooler** (port **6543**). Copy the URI. This is your `DATABASE_URL`.
-3. Find **Session pooler** (port **5432**). Copy the URI. This is your `DATABASE_MIGRATE_URL`.
+1. Click **Connect** at top
+2. Copy **Transaction pooler** (port **6543**) → `DATABASE_URL`
+3. Copy **Session pooler** (port **5432**) → `DATABASE_MIGRATE_URL`
 
-Why two? The app uses the transaction pooler because it handles many short connections from serverless hosting. Migrations need the session pooler because they use features the transaction pooler does not support.
+> **Why two?** Transaction pooler handles serverless connections. Migrations need session pooler for full Postgres features.
 
-### 3. Put them in `.env`
+### 3. Add to `.env`
 
-Replace `[YOUR-PASSWORD]` with the password from step 1, and add `?pgbouncer=true` to the end of the 6543 one:
+Replace `[YOUR-PASSWORD]` with your password. Add `?pgbouncer=true` to the 6543 URL:
 
 ```env
-DATABASE_URL=postgresql://postgres.abcdefghijkl:MyPass123@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?pgbouncer=true
-DATABASE_MIGRATE_URL=postgresql://postgres.abcdefghijkl:MyPass123@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
+DATABASE_URL=postgresql://postgres.abc123:MyPass@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+DATABASE_MIGRATE_URL=postgresql://postgres.abc123:MyPass@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
 ```
 
-> **Special characters:** if the password contains `@ : / ? # %` or spaces, URL-encode them. `@` → `%40`, `#` → `%23`, `/` → `%2F`, `%` → `%25`. Easiest fix: reset the password in **Project Settings → Database** to letters and numbers only.
+**Special characters in password:** URL-encode them: `@`→`%40`, `#`→`%23`, `/`→`%2F`, `%`→`%25`. Or reset password to alphanumeric only in **Project Settings → Database**.
 
-### 4. Nothing else to configure
+### 4. Done
 
-You do not need Supabase API keys, Auth or Storage. The app only uses the database. Row Level Security is switched on for every table by the migration, which blocks Supabase's public data API.
+You don't need Supabase API keys, Auth, or Storage. App only uses the database. RLS is enabled by migrations (blocks public data API).
 
 ---
 
-## Option B: PostgreSQL on your computer
+## Local PostgreSQL
 
-### 1. Install PostgreSQL
+### 1. Install
 
-| System | How |
-|---|---|
-| Windows | Download the installer from [postgresql.org/download/windows](https://www.postgresql.org/download/windows/). Keep the defaults, set a password for the `postgres` user and remember it. Port stays `5432`. |
-| macOS | Install [Postgres.app](https://postgresapp.com) and click **Initialize**, or run `brew install postgresql@17` then `brew services start postgresql@17`. |
-| Ubuntu / Debian | `sudo apt install postgresql` then `sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"` |
+| System  | Installation                                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Windows | Download from [postgresql.org/download/windows](https://www.postgresql.org/download/windows/). Keep defaults, set password. Port: `5432`. |
+| macOS   | [Postgres.app](https://postgresapp.com) → **Initialize** OR `brew install postgresql@17 && brew services start postgresql@17` |
+| Linux   | `sudo apt install postgresql` then `sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"`                |
 
-### 2. Create the database
+### 2. Create database
 
-- **Windows:** open **SQL Shell (psql)** from the Start menu, press Enter for each default, type your password, then run:
-  ```sql
-  CREATE DATABASE smm_portal;
-  ```
-- **macOS / Linux:**
-  ```bash
-  createdb -U postgres smm_portal
-  ```
+**Windows:** Open **SQL Shell (psql)** → Press Enter for defaults → Enter password → Run:
+```sql
+CREATE DATABASE smm_portal;
+```
 
-You can also use **pgAdmin** (installed with PostgreSQL on Windows): right-click **Databases → Create → Database**, name it `smm_portal`.
+**macOS/Linux:**
+```bash
+createdb -U postgres smm_portal
+```
 
-### 3. Put it in `.env`
+**Or use pgAdmin:** Right-click **Databases** → **Create** → **Database** → Name: `smm_portal`
+
+### 3. Add to `.env`
 
 ```env
-DATABASE_URL=postgresql://postgres:<your-password>@127.0.0.1:5432/smm_portal
+DATABASE_URL=postgresql://postgres:<password>@127.0.0.1:5432/smm_portal
 DATABASE_MIGRATE_URL=
 ```
 
-Leave `DATABASE_MIGRATE_URL` empty. `DATABASE_URL` is then used for migrations too.
+Leave `DATABASE_MIGRATE_URL` empty (uses `DATABASE_URL` for migrations).
 
 ---
 
-## Check it works
+## Verify
 
 ```bash
-pnpm migrate
+pnpm prestart
 ```
 
-You should see:
-
+Success output:
 ```
 Migrated:  20261215_185441_initial
 Migrated:  20261215_190000_enable_rls
 ```
 
-Problems? See [troubleshooting.md](troubleshooting.md). To see what the tables look like, see [database.md](database.md).
+**Problems?** See [troubleshooting.md](troubleshooting.md). **Tables reference:** [database.md](database.md).

@@ -1,13 +1,32 @@
-import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteHook, type CollectionConfig } from 'payload'
+import {
+  APIError,
+  type CollectionBeforeChangeHook,
+  type CollectionBeforeDeleteHook,
+  type CollectionConfig,
+} from 'payload'
 
-import { CONTENT_TYPES, DELIVERABLE_KEYS, MAX_DELIVERABLE_COUNT, PACKAGE_LIMITS } from '@/lib/constants/content'
+import {
+  CONTENT_TYPES,
+  DELIVERABLE_KEYS,
+  MAX_DELIVERABLE_COUNT,
+  PACKAGE_LIMITS,
+} from '@/lib/constants/content'
 import { loggedIn, staffOnly } from '@/payload/access'
 
 const enforceMaxPackages: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
   if (operation !== 'create') return data
-  const { totalDocs } = await req.payload.count({ collection: 'packages', overrideAccess: true, req })
+  const { totalDocs } = await req.payload.count({
+    collection: 'packages',
+    overrideAccess: true,
+    req,
+  })
   if (totalDocs >= PACKAGE_LIMITS.max) {
-    throw new APIError(`You can have at most ${PACKAGE_LIMITS.max} packages. Edit an existing one instead.`, 400, undefined, true)
+    throw new APIError(
+      `You can have at most ${PACKAGE_LIMITS.max} packages. Edit an existing one instead.`,
+      400,
+      undefined,
+      true,
+    )
   }
   return data
 }
@@ -15,13 +34,23 @@ const enforceMaxPackages: CollectionBeforeChangeHook = async ({ data, operation,
 const protectPackageDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
   const [{ totalDocs: packages }, { totalDocs: inUse }] = await Promise.all([
     req.payload.count({ collection: 'packages', overrideAccess: true, req }),
-    req.payload.count({ collection: 'clients', where: { package: { equals: id } }, overrideAccess: true, req }),
+    req.payload.count({
+      collection: 'clients',
+      where: { package: { equals: id } },
+      overrideAccess: true,
+      req,
+    }),
   ])
   if (packages <= PACKAGE_LIMITS.min) {
     throw new APIError('At least one package must exist.', 400, undefined, true)
   }
   if (inUse > 0) {
-    throw new APIError(`This package is used by ${inUse} client(s). Move them to another package first.`, 400, undefined, true)
+    throw new APIError(
+      `This package is used by ${inUse} client(s). Move them to another package first.`,
+      400,
+      undefined,
+      true,
+    )
   }
 }
 

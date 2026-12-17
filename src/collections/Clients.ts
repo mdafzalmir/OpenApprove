@@ -72,7 +72,10 @@ export const Clients: CollectionConfig = {
       type: 'date',
       required: true,
       defaultValue: () => ymdToIso(todayYmd()),
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' },
+      },
     },
     {
       name: 'notes',
@@ -86,14 +89,27 @@ export const Clients: CollectionConfig = {
       label: 'Meta (Facebook & Instagram)',
       admin: {
         initCollapsed: true,
-        description: 'Optional. With a token saved, "Sync Meta now" fills monthly metrics automatically.',
+        description:
+          'Optional. With a token saved, "Sync Meta now" fills monthly metrics automatically.',
       },
       fields: [
         {
           type: 'row',
           fields: [
-            { name: 'metaPageId', label: 'Facebook Page ID', type: 'text', maxLength: 64, access: { read: staffField } },
-            { name: 'metaIgUserId', label: 'Instagram User ID', type: 'text', maxLength: 64, access: { read: staffField } },
+            {
+              name: 'metaPageId',
+              label: 'Facebook Page ID',
+              type: 'text',
+              maxLength: 64,
+              access: { read: staffField },
+            },
+            {
+              name: 'metaIgUserId',
+              label: 'Instagram User ID',
+              type: 'text',
+              maxLength: 64,
+              access: { read: staffField },
+            },
           ],
         },
         {
@@ -104,7 +120,8 @@ export const Clients: CollectionConfig = {
           // Always empty in the database (the hook clears it), so staff only ever see a blank box.
           access: { read: staffField },
           admin: {
-            description: 'Paste a new token to replace the saved one. It is encrypted and never shown again.',
+            description:
+              'Paste a new token to replace the saved one. It is encrypted and never shown again.',
             autoComplete: 'off',
           },
         },

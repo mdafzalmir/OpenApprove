@@ -1,7 +1,13 @@
 import { randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 
-import { decryptSecret, encryptSecret, isEncryptedSecret, parseEncryptionKey, secretHint } from './secret-box'
+import {
+  decryptSecret,
+  encryptSecret,
+  isEncryptedSecret,
+  parseEncryptionKey,
+  secretHint,
+} from './secret-box'
 
 const key = randomBytes(32)
 

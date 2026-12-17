@@ -2,6 +2,7 @@ import { CalendarDays } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { CalendarLoader } from '@/components/manage/tabs/loaders'
+import { PortalCalendarLoader } from '@/components/portal/loaders'
 import { TabScaffold, type SearchParams } from '@/components/workspace/tab-scaffold'
 
 export const metadata: Metadata = { title: 'Calendar' }
@@ -18,8 +19,10 @@ export default function CalendarPage({ searchParams }: { searchParams: SearchPar
         title: 'No content planned yet',
         description: 'Planned posts, reels, carousels and stories show up here by date.',
       }}
+      clientView={({ raw }) => <PortalCalendarLoader raw={raw} />}
       staff={{
-        render: ({ clientId, raw }) => (clientId === null ? null : <CalendarLoader clientId={clientId} raw={raw} />),
+        render: ({ clientId, raw }) =>
+          clientId === null ? null : <CalendarLoader clientId={clientId} raw={raw} />,
       }}
     />
   )

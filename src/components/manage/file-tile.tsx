@@ -10,7 +10,15 @@ import type { FileSummaryDTO } from '@/server/dto'
  * Preview tile for an uploaded file: image thumbnail, video/file icon, open/download link,
  * and an optional remove button (the caller confirms, because removing deletes the file).
  */
-export function FileTile({ file, onRemove, removeLabel = 'Remove file' }: { file: FileSummaryDTO; onRemove?: () => void; removeLabel?: string }) {
+export function FileTile({
+  file,
+  onRemove,
+  removeLabel = 'Remove file',
+}: {
+  file: FileSummaryDTO
+  onRemove?: () => void
+  removeLabel?: string
+}) {
   const isImage = file.mimeType?.startsWith('image/') ?? false
   const isVideo = file.mimeType?.startsWith('video/') ?? false
   const name = file.filename ?? 'File'
@@ -38,9 +46,18 @@ export function FileTile({ file, onRemove, removeLabel = 'Remove file' }: { file
         <span className="min-w-0 flex-1 truncate text-xs" title={name}>
           {name}
         </span>
-        {file.filesize ? <span className="text-[11px] text-muted-foreground tabular-nums">{formatBytes(file.filesize)}</span> : null}
+        {file.filesize ? (
+          <span className="text-[11px] text-muted-foreground tabular-nums">
+            {formatBytes(file.filesize)}
+          </span>
+        ) : null}
         {file.url ? (
-          <a href={file.url} download className="flex size-7 items-center justify-center rounded-md hover:bg-accent" aria-label={`Download ${name}`}>
+          <a
+            href={file.url}
+            download
+            className="flex size-7 items-center justify-center rounded-md hover:bg-accent"
+            aria-label={`Download ${name}`}
+          >
             <Download className="size-3.5" aria-hidden />
           </a>
         ) : null}

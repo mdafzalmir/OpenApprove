@@ -3,10 +3,12 @@
 The portal is the daily tool of one busy social media manager (staff) and their non-technical clients. Every screen must be usable in under 5 seconds by someone who has never seen it.
 
 ## Users
+
 - **Staff**: works across many clients, mostly on desktop, sometimes on phone. Wants speed: fewest clicks, keyboard friendly, bulk visibility.
 - **Client**: logs in after a WhatsApp message or call ("please check the portal"). Mostly on phone. Wants to see what needs approval, approve it, upload files, download documents. Nothing else.
 
 ## Zero-friction rules
+
 1. **One primary action per screen.** It is visually dominant (mint or teal filled button). Secondary actions are ghost/outline buttons.
 2. **One click for frequent actions**: Approve, Mark Scheduled, Mark Published, Copy Caption, Download, Sync Meta. No confirmation dialog for reversible actions. Confirm only destructive actions (delete).
 3. **Smart defaults everywhere** (all values come from `src/lib/constants`):
@@ -24,6 +26,7 @@ The portal is the daily tool of one busy social media manager (staff) and their 
 10. **No dead ends.** Every page has a way back and a next step.
 
 ## Navigation model
+
 - Workspace tabs are routes: `/workspace/<tab>?client=<id>`.
 - Staff tabs: Overview, Calendar, Approvals, Requests, Documents, Tasks, Performance.
 - Client tabs: Approvals, Calendar, Uploads (asset requests), Documents, Performance, Tasks. Client landing tab is Approvals.
@@ -31,8 +34,10 @@ The portal is the daily tool of one busy social media manager (staff) and their 
 - Badges (in-app only, no email/push): Approvals = posts `In review` (client) or `Revision requested` (staff); Requests/Uploads = `Open` asset requests.
 
 ## White-label
+
 - No agency or company name is hardcoded anywhere. Agency name, tagline, contact phone/WhatsApp, default instructions live in the `Settings` global and are editable in `/admin`.
 - Packages (name, deliverable counts, service list) are editable in `/admin`. Between 1 and 5 packages may exist.
 
 ## Copy tone
+
 Short, warm, plain English. "Approve" not "Submit approval". "Ask for changes" is the client label for `Revision requested`.

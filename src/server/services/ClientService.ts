@@ -2,7 +2,11 @@ import type { ClientDTO, PageDTO } from '@/server/dto'
 import type { Actor } from '@/server/modules/context'
 import type { ActivityRepository } from '@/server/repositories/ActivityRepository'
 import type { AssetRequestRepository } from '@/server/repositories/AssetRequestRepository'
-import type { ClientListQuery, ClientRepository, ClientWriteInput } from '@/server/repositories/ClientRepository'
+import type {
+  ClientListQuery,
+  ClientRepository,
+  ClientWriteInput,
+} from '@/server/repositories/ClientRepository'
 import type { DocumentRepository } from '@/server/repositories/DocumentRepository'
 import type { MediaRepository } from '@/server/repositories/MediaRepository'
 import type { MonthlyMetricsRepository } from '@/server/repositories/MonthlyMetricsRepository'

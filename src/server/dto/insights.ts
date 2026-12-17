@@ -48,7 +48,11 @@ export interface OverviewDTO {
   statusThisMonth: Record<PostStatus, number>
   /** Last 6 months, summed across the clients in view. */
   trend: MonthPoint[]
-  latest: { month: string; values: MetricValues; change: Partial<Record<keyof MetricValues, number | null>> } | null
+  latest: {
+    month: string
+    values: MetricValues
+    change: Partial<Record<keyof MetricValues, number | null>>
+  } | null
   /** All clients only, sorted by views. */
   clients: ClientRowDTO[]
   /** One client only: package progress this 30-day cycle. */
@@ -60,5 +64,9 @@ export interface OverviewDTO {
 export interface PerformanceInsightsDTO {
   /** Last 12 months, oldest first. */
   trend: MonthPoint[]
-  latest: { month: string; values: MetricValues; change: Partial<Record<keyof MetricValues, number | null>> } | null
+  latest: {
+    month: string
+    values: MetricValues
+    change: Partial<Record<keyof MetricValues, number | null>>
+  } | null
 }

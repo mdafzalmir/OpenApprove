@@ -19,7 +19,13 @@ export const Settings: GlobalConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'agencyName', type: 'text', required: true, defaultValue: DEFAULT_AGENCY_NAME, maxLength: 60 },
+        {
+          name: 'agencyName',
+          type: 'text',
+          required: true,
+          defaultValue: DEFAULT_AGENCY_NAME,
+          maxLength: 60,
+        },
         { name: 'tagline', type: 'text', maxLength: 120, defaultValue: 'Client approval portal' },
       ],
     },
@@ -27,7 +33,13 @@ export const Settings: GlobalConfig = {
       type: 'row',
       fields: [
         { name: 'contactPhone', type: 'text', maxLength: 40 },
-        { name: 'contactWhatsApp', label: 'WhatsApp number', type: 'text', maxLength: 40, admin: { description: 'With country code, digits only, e.g. 919876543210' } },
+        {
+          name: 'contactWhatsApp',
+          label: 'WhatsApp number',
+          type: 'text',
+          maxLength: 40,
+          admin: { description: 'With country code, digits only, e.g. 919876543210' },
+        },
         { name: 'contactEmail', type: 'email' },
       ],
     },

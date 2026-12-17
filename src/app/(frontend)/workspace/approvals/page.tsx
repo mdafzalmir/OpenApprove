@@ -2,7 +2,7 @@ import { BadgeCheck } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { ApprovalsLoader } from '@/components/manage/tabs/loaders'
-import { ClientApprovalsLoader } from '@/components/workspace/client-approvals-loader'
+import { PortalApprovalsLoader } from '@/components/portal/loaders'
 import { TabScaffold, type SearchParams } from '@/components/workspace/tab-scaffold'
 
 export const metadata: Metadata = { title: 'Approvals' }
@@ -20,9 +20,10 @@ export default function ApprovalsPage({ searchParams }: { searchParams: SearchPa
         description: 'When new creatives are ready, they appear here with one-tap Approve.',
       }}
       // Client users: their creatives waiting for a decision.
-      clientView={() => <ClientApprovalsLoader />}
+      clientView={() => <PortalApprovalsLoader />}
       staff={{
-        render: ({ clientId, raw }) => (clientId === null ? null : <ApprovalsLoader clientId={clientId} raw={raw} />),
+        render: ({ clientId, raw }) =>
+          clientId === null ? null : <ApprovalsLoader clientId={clientId} raw={raw} />,
       }}
     />
   )

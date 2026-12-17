@@ -131,7 +131,9 @@ export function formatDay(ymd: string, options: { withYear?: boolean } = {}): st
 /** Friendly month label such as `December 2026` for a `YYYY-MM` key. */
 export function formatMonth(key: string): string {
   const [y, m] = key.split('-').map(Number) as [number, number]
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(
-    new Date(Date.UTC(y, m - 1, 1)),
-  )
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(Date.UTC(y, m - 1, 1)))
 }

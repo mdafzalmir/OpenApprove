@@ -104,7 +104,10 @@ export class ClientRepository extends TenantRepository {
     const result = await this.ctx.payload.find({
       collection: 'clients',
       where: this.scope(
-        allOf(searchWhere(['name', 'business', 'email'], query.search), query.status ? { status: { equals: query.status } } : null),
+        allOf(
+          searchWhere(['name', 'business', 'email'], query.search),
+          query.status ? { status: { equals: query.status } } : null,
+        ),
         undefined,
         'id',
       ),
@@ -124,7 +127,12 @@ export class ClientRepository extends TenantRepository {
 
   async create(input: ClientWriteInput): Promise<ClientRecord> {
     const doc = await guardPayload(() =>
-      this.ctx.payload.create({ collection: 'clients', data: this.toData(input), depth: 0, ...this.localOptions }),
+      this.ctx.payload.create({
+        collection: 'clients',
+        data: this.toData(input),
+        depth: 0,
+        ...this.localOptions,
+      }),
     )
     return toRecord(doc)
   }
@@ -132,19 +140,29 @@ export class ClientRepository extends TenantRepository {
   async update(id: number, input: ClientWriteInput): Promise<void> {
     await this.find(id)
     await guardPayload(() =>
-      this.ctx.payload.update({ collection: 'clients', id, data: this.toData(input), depth: 0, ...this.localOptions }),
+      this.ctx.payload.update({
+        collection: 'clients',
+        id,
+        data: this.toData(input),
+        depth: 0,
+        ...this.localOptions,
+      }),
     )
   }
 
   /** Deletes only the client row. Callers delete its data first (foreign keys forbid orphans). */
   async delete(id: number): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'clients', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'clients', id, ...this.localOptions }),
+    )
   }
 
   private async find(id: number): Promise<Client> {
     this.assertClientInScope(id)
-    const doc = await this.ctx.payload.findByID({ collection: 'clients', id, depth: 0, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'clients', id, depth: 0, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     return doc
   }

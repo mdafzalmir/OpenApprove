@@ -1,7 +1,18 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, PayloadRequest } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionConfig,
+  PayloadRequest,
+} from 'payload'
 
 import { DEFAULT_CLIENT_INSTRUCTIONS } from '@/lib/constants/app'
-import { CONTENT_TYPES, DEFAULT_PLATFORMS, PLATFORMS, PLATFORM_LABELS, POST_STATUSES } from '@/lib/constants/content'
+import {
+  CONTENT_TYPES,
+  DEFAULT_PLATFORMS,
+  PLATFORMS,
+  PLATFORM_LABELS,
+  POST_STATUSES,
+} from '@/lib/constants/content'
 import { MAX_CREATIVE_LINKS } from '@/lib/constants/manage'
 import { defaultDateYmd, ymdToIso } from '@/lib/dates'
 import { isHttpUrl } from '@/lib/embeds/embed'
@@ -152,7 +163,9 @@ export const Posts: CollectionConfig = {
           required: true,
           maxLength: 2000,
           validate: (value: unknown) =>
-            typeof value === 'string' && isHttpUrl(value) ? true : 'Use a full link starting with https://',
+            typeof value === 'string' && isHttpUrl(value)
+              ? true
+              : 'Use a full link starting with https://',
         },
         { name: 'label', type: 'text', maxLength: 120 },
       ],

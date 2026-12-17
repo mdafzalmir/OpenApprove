@@ -1,5 +1,5 @@
 import type { Role } from '@/lib/constants/content'
-import { AppError, InvalidCredentialsError } from '@/server/errors'
+import { AppError, ConflictError, InvalidCredentialsError } from '@/server/errors'
 
 /** What AuthService needs from the data layer (implemented by AuthRepository). */
 export interface AuthPort {
@@ -9,12 +9,14 @@ export interface AuthPort {
   ): Promise<{ kind: 'ok'; userId: number; role: Role } | { kind: 'invalid' } | { kind: 'locked' }>
   logout(): Promise<void>
   refresh(): Promise<boolean>
+  hasAnyUser(): Promise<boolean>
+  createFirstStaff(input: { name: string | null; email: string; password: string }): Promise<boolean>
 }
 
 /** Where each role lands after login (steering 01, navigation model). */
 export const LANDING_PATH: Record<Role, string> = {
   staff: '/workspace/overview',
-  client: '/workspace/approvals',
+  client: '/workspace/overview',
 }
 
 /**
@@ -56,5 +58,21 @@ export class AuthService {
 
   refresh(): Promise<boolean> {
     return this.auth.refresh()
+  }
+
+  /**
+   * Owner signup on a brand-new install: creates the first login (always staff) and logs in.
+   * @throws ConflictError once any login exists (the form is only for the very first account)
+   */
+  async createFirstStaff(input: { name: string | null; email: string; password: string }): Promise<{ role: Role }> {
+    const email = input.email.trim().toLowerCase()
+    const created = await this.auth.createFirstStaff({ ...input, email })
+    if (!created) throw new ConflictError('The owner account already exists. Log in instead.')
+    return this.login(email, input.password)
+  }
+
+  /** A brand-new install has no logins: the owner must create the first (staff) account. */
+  async needsFirstUser(): Promise<boolean> {
+    return !(await this.auth.hasAnyUser())
   }
 }

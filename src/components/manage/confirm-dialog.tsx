@@ -5,7 +5,14 @@ import { useTransition, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import type { ActionResult } from '@/server/action-result'
 
 interface Props {
@@ -22,7 +29,16 @@ interface Props {
 }
 
 /** Confirmation for destructive actions only (steering 01: reversible actions never ask). */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel = 'Delete', successMessage, onConfirm, onDone }: Props) {
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel = 'Delete',
+  successMessage,
+  onConfirm,
+  onDone,
+}: Props) {
   const [pending, startTransition] = useTransition()
 
   const confirm = () =>
@@ -45,11 +61,20 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-row justify-end gap-2">
-          <Button variant="outline" className="h-11" onClick={() => onOpenChange(false)} disabled={pending}>
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={() => onOpenChange(false)}
+            disabled={pending}
+          >
             Keep it
           </Button>
           <Button variant="destructive" className="press h-11" onClick={confirm} disabled={pending}>
-            {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Trash2 className="size-4" aria-hidden />}
+            {pending ? (
+              <LoaderCircle className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Trash2 className="size-4" aria-hidden />
+            )}
             {confirmLabel}
           </Button>
         </DialogFooter>
@@ -59,9 +84,20 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
 }
 
 /** Ghost "Delete" button for the left side of an edit dialog footer. */
-export function DeleteButton({ onClick, label = 'Delete' }: { onClick: () => void; label?: string }) {
+export function DeleteButton({
+  onClick,
+  label = 'Delete',
+}: {
+  onClick: () => void
+  label?: string
+}) {
   return (
-    <Button type="button" variant="ghost" className="h-11 text-destructive hover:bg-destructive/5 hover:text-destructive" onClick={onClick}>
+    <Button
+      type="button"
+      variant="ghost"
+      className="h-11 text-destructive hover:bg-destructive/5 hover:text-destructive"
+      onClick={onClick}
+    >
       <Trash2 className="size-4" aria-hidden />
       {label}
     </Button>

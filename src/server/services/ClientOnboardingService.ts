@@ -23,12 +23,19 @@ export interface OnboardingPorts {
 }
 
 /** New client = client email is their login email, and both are required. */
-export type OnboardInput = Omit<ClientWriteInput, 'email' | 'metaAccessToken' | 'removeMetaToken'> & { email: string }
+export type OnboardInput = Omit<
+  ClientWriteInput,
+  'email' | 'metaAccessToken' | 'removeMetaToken'
+> & { email: string }
 
 const EMAIL_TAKEN = 'A login with this email already exists. Use a different email.'
 
 /** Runs `fn` over `items` with at most `limit` in flight. */
-async function inBatches<T>(items: T[], limit: number, fn: (item: T) => Promise<unknown>): Promise<void> {
+async function inBatches<T>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<unknown>,
+): Promise<void> {
   for (let i = 0; i < items.length; i += limit) {
     await Promise.all(items.slice(i, i + limit).map(fn))
   }
@@ -52,16 +59,28 @@ export class ClientOnboardingService {
   async onboard(input: OnboardInput): Promise<ClientOnboardedDTO> {
     assertStaff(this.actor)
     const email = input.email.trim().toLowerCase()
-    if (await this.ports.users.findByEmail(email)) throw new ValidationError(EMAIL_TAKEN, { email: [EMAIL_TAKEN] })
+    if (await this.ports.users.findByEmail(email))
+      throw new ValidationError(EMAIL_TAKEN, { email: [EMAIL_TAKEN] })
     const pkg = await this.ports.packages.get(input.packageId)
     const settings = await this.ports.settings.get()
 
     const client = await this.ports.clients.create({ ...input, email })
     try {
       const tempPassword = generateTempPassword()
-      await this.ports.users.create({ email, name: input.name, role: 'client', clientId: client.id, password: tempPassword })
+      await this.ports.users.create({
+        email,
+        name: input.name,
+        role: 'client',
+        clientId: client.id,
+        password: tempPassword,
+        mustChangePassword: true,
+      })
 
-      const items = makeDefaultCalendar({ clientId: client.id, startDate: input.startDate, deliverables: pkg.deliverables })
+      const items = makeDefaultCalendar({
+        clientId: client.id,
+        startDate: input.startDate,
+        deliverables: pkg.deliverables,
+      })
       await inBatches(items, CALENDAR_SEED_CONCURRENCY, (item) =>
         this.ports.posts.create({
           clientId: client.id,
@@ -74,7 +93,13 @@ export class ClientOnboardingService {
           instructions: settings.defaultInstructions,
         }),
       )
-      return { clientId: client.id, clientName: client.name, email, tempPassword, postsCreated: items.length }
+      return {
+        clientId: client.id,
+        clientName: client.name,
+        email,
+        tempPassword,
+        postsCreated: items.length,
+      }
     } catch (error) {
       await this.ports.removeClient(client.id).catch((cleanupError: unknown) => {
         console.error('[onboarding] cleanup failed for client', client.id, cleanupError)
@@ -95,7 +120,10 @@ export class ClientOnboardingService {
     const tempPassword = generateTempPassword()
     const existing = (await this.ports.users.loginsForClients([clientId])).get(clientId)
     if (existing) {
-      await this.ports.users.update(existing.userId, { password: tempPassword })
+      await this.ports.users.update(existing.userId, {
+        password: tempPassword,
+        mustChangePassword: true,
+      })
       return { email: existing.email, tempPassword }
     }
 
@@ -105,7 +133,14 @@ export class ClientOnboardingService {
       throw new ValidationError(msg, { email: [msg] })
     }
     if (await this.ports.users.findByEmail(loginEmail)) throw new ConflictError(EMAIL_TAKEN)
-    await this.ports.users.create({ email: loginEmail, name: client.name, role: 'client', clientId, password: tempPassword })
+    await this.ports.users.create({
+      email: loginEmail,
+      name: client.name,
+      role: 'client',
+      clientId,
+      password: tempPassword,
+      mustChangePassword: true,
+    })
     return { email: loginEmail, tempPassword }
   }
 }

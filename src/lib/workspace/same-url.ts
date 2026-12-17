@@ -6,7 +6,15 @@ import type { MouseEvent } from 'react'
  * Modifier clicks (new tab, etc.) are left alone.
  */
 export function stayIfSameUrl(event: MouseEvent<HTMLAnchorElement>, href: string): void {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return
   const target = new URL(href, window.location.href)
   const here = new URL(window.location.href)
   const sameQuery = target.searchParams.toString() === here.searchParams.toString()

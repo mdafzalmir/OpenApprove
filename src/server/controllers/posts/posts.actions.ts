@@ -36,7 +36,10 @@ export async function updatePostAction(formData: FormData): Promise<ActionResult
 }
 
 /** One-click status change (Mark Scheduled / Published...). */
-export async function setPostStatusAction(id: number, status: PostStatus): Promise<ActionResult<null>> {
+export async function setPostStatusAction(
+  id: number,
+  status: PostStatus,
+): Promise<ActionResult<null>> {
   return staffMutation(async (c) => {
     const input = postStatusSchema.parse({ id, status })
     await c.posts.setStatus(input.id, input.status)
@@ -67,7 +70,10 @@ export async function deletePostAction(id: number, returnTo?: string): Promise<A
 }
 
 /** Removes one creative from a post; the file is deleted from storage. */
-export async function removePostMediaAction(postId: number, mediaId: number): Promise<ActionResult<null>> {
+export async function removePostMediaAction(
+  postId: number,
+  mediaId: number,
+): Promise<ActionResult<null>> {
   return staffMutation(async (c) => {
     const input = removePostMediaSchema.parse({ postId, mediaId })
     await c.posts.removeMedia(input.postId, input.mediaId)
@@ -101,7 +107,10 @@ export async function addPostLinkAction(formData: FormData): Promise<ActionResul
   })
 }
 
-export async function removePostLinkAction(postId: number, linkId: string): Promise<ActionResult<null>> {
+export async function removePostLinkAction(
+  postId: number,
+  linkId: string,
+): Promise<ActionResult<null>> {
   return staffMutation(async (c) => {
     const input = removeLinkSchema.parse({ postId, linkId })
     await c.posts.removeLink(input.postId, input.linkId)

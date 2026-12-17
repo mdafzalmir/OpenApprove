@@ -164,13 +164,13 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-display text-teal tracking-tight;
+    @apply font-display tracking-tight text-teal;
   }
 
   :focus-visible {

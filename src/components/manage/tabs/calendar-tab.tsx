@@ -325,9 +325,15 @@ function MonthView({
                         className="flex w-full items-center gap-1.5 rounded-md border border-line bg-white px-1.5 py-1 text-left text-xs transition-colors hover:border-mint hover:bg-mint/5"
                       >
                         {busyId === p.id ? (
-                          <LoaderCircle className="size-3 shrink-0 animate-spin text-mint" aria-label="Opening" />
+                          <LoaderCircle
+                            className="size-3 shrink-0 animate-spin text-mint"
+                            aria-label="Opening"
+                          />
                         ) : (
-                          <span aria-hidden className={cn('size-2 shrink-0 rounded-full', STATUS_DOT[p.status])} />
+                          <span
+                            aria-hidden
+                            className={cn('size-2 shrink-0 rounded-full', STATUS_DOT[p.status])}
+                          />
                         )}
                         <span className="min-w-0 flex-1 truncate text-ink">{p.title}</span>
                         <span className="sr-only">{p.status}</span>
@@ -445,9 +451,15 @@ function DayView({
                   className="flex cursor-pointer flex-wrap items-start gap-3 rounded-2xl border border-line bg-white p-4 transition-colors hover:border-mint focus-visible:border-mint"
                 >
                   {busyId === p.id ? (
-                    <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-mint" aria-label="Opening" />
+                    <LoaderCircle
+                      className="mt-0.5 size-4 shrink-0 animate-spin text-mint"
+                      aria-label="Opening"
+                    />
                   ) : (
-                    <span aria-hidden className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', STATUS_DOT[p.status])} />
+                    <span
+                      aria-hidden
+                      className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', STATUS_DOT[p.status])}
+                    />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

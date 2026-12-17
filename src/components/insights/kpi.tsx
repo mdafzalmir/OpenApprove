@@ -35,7 +35,12 @@ export function Kpi({
           {label}
           {href ? <LinkSpinner className="size-3.5" /> : null}
         </span>
-        <span className={cn('flex size-8 items-center justify-center rounded-lg', tone === 'warn' ? 'bg-amber-100 text-amber-900' : 'bg-mint/10 text-teal')}>
+        <span
+          className={cn(
+            'flex size-8 items-center justify-center rounded-lg',
+            tone === 'warn' ? 'bg-amber-100 text-amber-900' : 'bg-mint/10 text-teal',
+          )}
+        >
           <Icon className="size-4" aria-hidden />
         </span>
       </div>
@@ -50,7 +55,11 @@ export function Kpi({
               change >= 0 ? 'bg-mint/15 text-teal' : 'bg-rose-100 text-rose-900',
             )}
           >
-            {change >= 0 ? <TrendingUp className="size-3" aria-hidden /> : <TrendingDown className="size-3" aria-hidden />}
+            {change >= 0 ? (
+              <TrendingUp className="size-3" aria-hidden />
+            ) : (
+              <TrendingDown className="size-3" aria-hidden />
+            )}
             {change >= 0 ? '+' : ''}
             {change}%<span className="sr-only"> vs previous month</span>
           </span>
@@ -70,7 +79,17 @@ export function Kpi({
 }
 
 /** White card with a heading for a chart or list. */
-export function Panel({ title, description, children, className }: { title: string; description?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({
+  title,
+  description,
+  children,
+  className,
+}: {
+  title: string
+  description?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
   return (
     <section className={cn('rounded-2xl border border-line bg-white p-4 sm:p-5', className)}>
       <h2 className="text-lg">{title}</h2>

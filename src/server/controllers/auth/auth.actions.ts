@@ -10,7 +10,7 @@ import { getRequestContext } from '@/server/modules/context'
 import { resolveLandingPath } from '@/server/services/AuthService'
 
 import { clientIp, enforceRateLimit, resetRateLimit } from '../shared/rate-limit'
-import { loginSchema } from './auth.schemas'
+import { firstStaffSchema, loginSchema } from './auth.schemas'
 
 /** State for `useActionState` on the login form. */
 export type LoginState = ActionResult<null> | null
@@ -40,6 +40,31 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     return toActionError(error)
   }
   // redirect() throws, so it must stay outside the try/catch.
+  redirect(destination)
+}
+
+/**
+ * First-run owner signup (`/setup`): validate → rate limit (shares the login policy, per ip) →
+ * create the first staff login only while none exists → log in → the workspace.
+ */
+export async function createFirstStaffAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const parsed = firstStaffSchema.safeParse({
+    name: formData.get('name') ?? '',
+    email: formData.get('email'),
+    password: formData.get('password'),
+    confirm: formData.get('confirm'),
+  })
+  if (!parsed.success) return toActionError(parsed.error)
+
+  let destination: string
+  try {
+    await enforceRateLimit('login', `${await clientIp()}:setup`)
+    const { auth } = await createPublicContainer()
+    const { role } = await auth.createFirstStaff(parsed.data)
+    destination = resolveLandingPath(role)
+  } catch (error) {
+    return toActionError(error)
+  }
   redirect(destination)
 }
 

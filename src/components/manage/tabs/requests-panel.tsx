@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useCreateParam } from '@/hooks/use-create-param'
 import { useQuickAction } from '@/hooks/use-quick-action'
 import { ASSET_REQUEST_STATUSES } from '@/lib/constants/content'
+import { ASSET_REQUEST_ALLOW_MULTIPLE_DEFAULT } from '@/lib/constants/manage'
 import { deleteMediaAction } from '@/server/controllers/files/files.actions'
 import {
   createRequestAction,
@@ -20,7 +21,7 @@ import type { AssetRequestDTO } from '@/server/dto'
 import { AddButton, Day, Hidden, Pill } from '../bits'
 import { ConfirmDialog, DeleteButton } from '../confirm-dialog'
 import { FileTile } from '../file-tile'
-import { FieldRow, SelectField, TextAreaField, TextField } from '../fields'
+import { CheckboxField, FieldRow, SelectField, TextAreaField, TextField } from '../fields'
 import { FormDialog } from '../form-dialog'
 import { ListPanel } from '../list-panel'
 import { FilterChips, ListToolbar, Pager } from '../list-toolbar'
@@ -77,7 +78,14 @@ export function RequestsPanel({
             {
               key: 'title',
               header: 'Request',
-              cell: (r) => <span className="font-medium text-ink">{r.title}</span>,
+              cell: (r) => (
+                <span className="grid">
+                  <span className="font-medium text-ink">{r.title}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {r.allowMultiple ? 'Several files' : 'One file'}
+                  </span>
+                </span>
+              ),
             },
             { key: 'due', header: 'Due', cell: (r) => <Day ymd={r.dueDate} /> },
             {
@@ -187,6 +195,12 @@ function RequestFields({
         defaultValue={request?.instructions ?? ''}
         draftKey={request ? `request-${request.id}` : `new-request-${clientId}`}
         hint="Sizes, angles, anything that helps the client."
+      />
+      <CheckboxField
+        label="Client can upload several files"
+        name="allowMultiple"
+        defaultChecked={request?.allowMultiple ?? ASSET_REQUEST_ALLOW_MULTIPLE_DEFAULT}
+        hint="Leave on for photos, videos or a set of assets. Turn off when you need exactly one file, such as a logo."
       />
     </>
   )

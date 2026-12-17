@@ -8,7 +8,10 @@ import { assertStaff } from './guards'
 export class SettingsService {
   constructor(
     private readonly ports: {
-      settings: { get(): Promise<AgencySettingsDTO>; update(input: AgencySettingsDTO): Promise<void> }
+      settings: {
+        get(): Promise<AgencySettingsDTO>
+        update(input: AgencySettingsDTO): Promise<void>
+      }
       activity: Pick<ActivityRepository, 'list'>
     },
     private readonly actor: Actor,
@@ -24,7 +27,11 @@ export class SettingsService {
     return this.ports.settings.update(input)
   }
 
-  activity(query: { clientId?: number | null; search?: string; page?: number }): Promise<PageDTO<ActivityDTO>> {
+  activity(query: {
+    clientId?: number | null
+    search?: string
+    page?: number
+  }): Promise<PageDTO<ActivityDTO>> {
     assertStaff(this.actor)
     return this.ports.activity.list(query)
   }

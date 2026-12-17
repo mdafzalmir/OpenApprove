@@ -35,7 +35,10 @@ export function slugifyFileName(name: string): { slug: string; ext: string } {
       .replace(/^-+|-+$/g, '')
       .slice(0, SLUG_MAX)
       .replace(/-+$/g, '') || 'file'
-  const ext = rawExt.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)
+  const ext = rawExt
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 8)
   return { slug, ext }
 }
 
@@ -71,7 +74,13 @@ export function buildObjectKey(input: {
   const day = todayYmd(input.now ?? new Date()).replaceAll('-', '')
   const filename = `${day}-${randomToken(input.random ?? cryptoRandom)}-${slug}${ext ? `.${ext}` : ''}`
   const prefix = `${UPLOAD_PREFIXES[input.collection]}/${input.clientId}`
-  return { collection: input.collection, clientId: input.clientId, prefix, filename, key: `${prefix}/${filename}` }
+  return {
+    collection: input.collection,
+    clientId: input.clientId,
+    prefix,
+    filename,
+    key: `${prefix}/${filename}`,
+  }
 }
 
 const KEY_RE = /^([a-z]+)\/(\d{1,10})\/(\d{8}-[a-z0-9]{12}-[a-z0-9-]{1,40}(?:\.[a-z0-9]{1,8})?)$/
@@ -81,7 +90,9 @@ export function parseObjectKey(key: string): ObjectKeyParts | null {
   const match = KEY_RE.exec(key)
   if (!match) return null
   const [, folder, id, filename] = match as unknown as [string, string, string, string]
-  const collection = (Object.keys(UPLOAD_PREFIXES) as UploadCollection[]).find((c) => UPLOAD_PREFIXES[c] === folder)
+  const collection = (Object.keys(UPLOAD_PREFIXES) as UploadCollection[]).find(
+    (c) => UPLOAD_PREFIXES[c] === folder,
+  )
   const clientId = Number(id)
   if (!collection || clientId <= 0) return null
   return { collection, clientId, prefix: `${folder}/${id}`, filename }

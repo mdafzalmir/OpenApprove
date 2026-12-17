@@ -45,11 +45,24 @@ const ORIGIN_LABEL: Record<PostOrigin, string> = { calendar: 'Calendar', approva
  * Staff page for one post: creatives and comments on the left, details on the right.
  * On phones: creatives, details, comments.
  */
-export function PostPage({ data, origin, backHref }: { data: PostPageDTO; origin: PostOrigin; backHref: string }) {
+export function PostPage({
+  data,
+  origin,
+  backHref,
+}: {
+  data: PostPageDTO
+  origin: PostOrigin
+  backHref: string
+}) {
   const { post } = data
   const { shell } = useWorkspace()
   const clientName = shell.clients.find((c) => c.id === post.clientId)?.name
-  const meta = [clientName, post.type, post.date ? formatDay(post.date, { withYear: true }) : null, post.platforms.map((p) => PLATFORM_LABELS[p]).join(' + ')]
+  const meta = [
+    clientName,
+    post.type,
+    post.date ? formatDay(post.date, { withYear: true }) : null,
+    post.platforms.map((p) => PLATFORM_LABELS[p]).join(' + '),
+  ]
     .filter(Boolean)
     .join(' · ')
 
@@ -57,7 +70,10 @@ export function PostPage({ data, origin, backHref }: { data: PostPageDTO; origin
     <div className="animate-page-in">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-teal">
+          <Link
+            href={backHref}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-teal"
+          >
             <LinkPendingIcon icon={ArrowLeft} className="size-4" /> {ORIGIN_LABEL[origin]}
           </Link>
           <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -102,7 +118,11 @@ function Card({
       <header className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <Icon className="size-4 text-mint" aria-hidden />
         <h2 className="font-sans text-sm font-semibold text-ink">{title}</h2>
-        {count !== undefined ? <span className="rounded-full bg-ice/70 px-1.5 text-xs text-ink tabular-nums">{count}</span> : null}
+        {count !== undefined ? (
+          <span className="rounded-full bg-ice/70 px-1.5 text-xs text-ink tabular-nums">
+            {count}
+          </span>
+        ) : null}
       </header>
       <div className={cn('p-4', bodyClassName)}>{children}</div>
       {bar ? <div className="border-t border-line bg-paper/50 px-4 py-3">{bar}</div> : null}
@@ -143,9 +163,25 @@ function DetailsSection({ post, backHref }: { post: PostDTO; backHref: string })
           <TextField label="Date" name="date" type="date" defaultValue={post.date} required />
           <SelectField label="Type" name="type" defaultValue={post.type} options={typeOptions} />
         </FieldRow>
-        <CheckboxGroupField label="Platforms" name="platforms" options={platformOptions} defaultValues={post.platforms} />
-        <SelectField label="Status" name="status" defaultValue={post.status} options={statusOptions} />
-        <TextAreaField label="Caption" name="caption" rows={2} defaultValue={post.caption ?? ''} draftKey={`post-${post.id}-caption`} />
+        <CheckboxGroupField
+          label="Platforms"
+          name="platforms"
+          options={platformOptions}
+          defaultValues={post.platforms}
+        />
+        <SelectField
+          label="Status"
+          name="status"
+          defaultValue={post.status}
+          options={statusOptions}
+        />
+        <TextAreaField
+          label="Caption"
+          name="caption"
+          rows={2}
+          defaultValue={post.caption ?? ''}
+          draftKey={`post-${post.id}-caption`}
+        />
         <TextAreaField
           label="Note for the client"
           name="instructions"
@@ -198,11 +234,21 @@ function CreativesSection({ post, storageReady }: { post: PostDTO; storageReady:
             clientId={post.clientId}
             label="Upload file"
             storageReady={storageReady}
-            finalize={(key) => finalizeMediaAction({ key, clientId, category: 'approval_creative', postId: post.id, assetRequestId: null })}
+            finalize={(key) =>
+              finalizeMediaAction({
+                key,
+                clientId,
+                category: 'approval_creative',
+                postId: post.id,
+                assetRequestId: null,
+              })
+            }
             onDone={() => toast.success('Creative added')}
           />
           {linksFull ? (
-            <p className="text-sm text-muted-foreground">This post has the maximum of {MAX_CREATIVE_LINKS} links.</p>
+            <p className="text-sm text-muted-foreground">
+              This post has the maximum of {MAX_CREATIVE_LINKS} links.
+            </p>
           ) : (
             <ActionForm
               key={linkFormKey}
@@ -212,13 +258,21 @@ function CreativesSection({ post, storageReady }: { post: PostDTO; storageReady:
               className="gap-1.5"
               footer={() => (
                 <p className="text-xs text-muted-foreground">
-                  Over {formatBytes(UPLOAD_MAX_BYTES)}? Paste a Google Drive, YouTube (unlisted), Instagram, Vimeo or Loom link.
+                  Over {formatBytes(UPLOAD_MAX_BYTES)}? Paste a Google Drive, YouTube (unlisted),
+                  Instagram, Vimeo or Loom link.
                 </p>
               )}
             >
               <Hidden name="postId" value={post.id} />
               <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
-                <TextField label="Or paste a link" name="url" type="url" inputMode="url" autoCapitalize="none" placeholder="https://…" />
+                <TextField
+                  label="Or paste a link"
+                  name="url"
+                  type="url"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  placeholder="https://…"
+                />
                 <TextField label="Name (optional)" name="label" placeholder="Final cut" />
                 <AddLinkButton />
               </div>
@@ -228,13 +282,20 @@ function CreativesSection({ post, storageReady }: { post: PostDTO; storageReady:
       }
     >
       {total === 0 ? (
-        <p className="text-center text-sm text-muted-foreground">No creative yet. Upload the file the client should approve, or paste a link below.</p>
+        <p className="text-center text-sm text-muted-foreground">
+          No creative yet. Upload the file the client should approve, or paste a link below.
+        </p>
       ) : (
         <>
           {post.media.length > 0 ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
               {post.media.map((m) => (
-                <FileTile key={m.id} file={m} onRemove={() => setRemovingMedia(m.id)} removeLabel="Remove creative" />
+                <FileTile
+                  key={m.id}
+                  file={m}
+                  onRemove={() => setRemovingMedia(m.id)}
+                  removeLabel="Remove creative"
+                />
               ))}
             </div>
           ) : null}
@@ -245,7 +306,13 @@ function CreativesSection({ post, storageReady }: { post: PostDTO; storageReady:
                   key={l.id}
                   link={l}
                   removing={quick.isPending(`link-${l.id}`)}
-                  onRemove={() => quick.run(`link-${l.id}`, () => removePostLinkAction(post.id, l.id), 'Link removed')}
+                  onRemove={() =>
+                    quick.run(
+                      `link-${l.id}`,
+                      () => removePostLinkAction(post.id, l.id),
+                      'Link removed',
+                    )
+                  }
                 />
               ))}
             </div>
@@ -292,19 +359,30 @@ function CommentsSection({ postId, comments }: { postId: number; comments: Comme
           )}
         >
           <Hidden name="postId" value={postId} />
-          <TextAreaField label="Add a comment" name="body" rows={2} draftKey={`comment-${postId}`} />
+          <TextAreaField
+            label="Add a comment"
+            name="body"
+            rows={2}
+            draftKey={`comment-${postId}`}
+          />
         </ActionForm>
       }
     >
       {comments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No comments yet. Client feedback appears here.</p>
+        <p className="text-sm text-muted-foreground">
+          No comments yet. Client feedback appears here.
+        </p>
       ) : (
         <ul className="divide-y divide-line">
           {comments.map((c) => (
             <li key={c.id} className="group px-4 py-2.5">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-medium text-ink">{c.authorName ?? 'Someone'}</span>
-                {c.authorRole ? <Pill tone={c.authorRole === 'client' ? 'sky' : 'ice'}>{c.authorRole === 'client' ? 'Client' : 'Team'}</Pill> : null}
+                {c.authorRole ? (
+                  <Pill tone={c.authorRole === 'client' ? 'sky' : 'ice'}>
+                    {c.authorRole === 'client' ? 'Client' : 'Team'}
+                  </Pill>
+                ) : null}
                 <Timestamp iso={c.createdAt} />
                 <Button
                   type="button"

@@ -50,7 +50,13 @@ export const MonthlyMetrics: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'client', type: 'relationship', relationTo: 'clients', required: true, index: true },
+        {
+          name: 'client',
+          type: 'relationship',
+          relationTo: 'clients',
+          required: true,
+          index: true,
+        },
         {
           name: 'month',
           type: 'text',
@@ -58,7 +64,9 @@ export const MonthlyMetrics: CollectionConfig = {
           index: true,
           admin: { description: 'Format YYYY-MM, e.g. 2026-12' },
           validate: (value: unknown) =>
-            typeof value === 'string' && MONTH_RE.test(value) ? true : 'Use the format YYYY-MM, e.g. 2026-12.',
+            typeof value === 'string' && MONTH_RE.test(value)
+              ? true
+              : 'Use the format YYYY-MM, e.g. 2026-12.',
         },
       ],
     },
@@ -77,7 +85,10 @@ export const MonthlyMetrics: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'manual',
-      options: METRIC_SOURCES.map((s) => ({ label: s === 'meta' ? 'Meta sync' : s === 'demo' ? 'Demo data' : 'Manual', value: s })),
+      options: METRIC_SOURCES.map((s) => ({
+        label: s === 'meta' ? 'Meta sync' : s === 'demo' ? 'Demo data' : 'Manual',
+        value: s,
+      })),
       admin: { position: 'sidebar' },
     },
     { name: 'syncedAt', type: 'date', admin: { readOnly: true, position: 'sidebar' } },

@@ -7,7 +7,12 @@ export const settingsSchema = z.object({
   tagline: zOptionalText(120),
   contactPhone: zOptionalText(40),
   contactWhatsApp: z.preprocess(
-    (v) => (typeof v === 'string' ? (v.replace(/[\s+()-]/g, '') === '' ? null : v.replace(/[\s+()-]/g, '')) : null),
+    (v) =>
+      typeof v === 'string'
+        ? v.replace(/[\s+()-]/g, '') === ''
+          ? null
+          : v.replace(/[\s+()-]/g, '')
+        : null,
     z
       .string()
       .regex(/^\d{8,15}$/, 'Use digits only with the country code, e.g. 919876543210.')

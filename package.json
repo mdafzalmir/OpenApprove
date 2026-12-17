@@ -1,26 +1,25 @@
 {
-  "name": "smm-portal",
+  "name": "openapprove",
   "version": "0.1.0",
-  "description": "Open-source social media management and client approval portal built with Next.js, Payload CMS, Supabase and Cloudflare R2.",
-  "license": "MIT",
+  "description": "Production-ready social media management and client approval system built with Next.js, Payload CMS, PostgreSQL and Cloudflare R2.",
+  "license": "AGPL-3.0",
+  "author": "Md Afzal Mir <work@afzl.in> (https://afzl.in)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mdafzalmir/openapprove.git"
+  },
+  "homepage": "https://github.com/mdafzalmir/openapprove",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
+    "prestart": "node scripts/setup.mjs",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
-    "format": "prettier --write .",
-    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit && cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "test": "vitest run",
-    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
-    "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
-    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
-    "migrate": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload migrate",
-    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload migrate:create",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload run scripts/seed.ts",
-    "quickstart": "node scripts/quickstart.mjs",
-    "ci": "pnpm migrate && pnpm build"
+    "db:clean": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true payload run scripts/clean.ts"
   },
   "engines": {
     "node": "^22.23.5 || ^24.22.3 || >=26.13.1",

@@ -3,7 +3,8 @@ import { cn } from '@/lib/utils'
 /** Up to two initials from the agency name, e.g. "Demo Agency" → "DA". */
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean)
-  const letters = words.length > 1 ? `${words[0]![0]}${words[1]![0]}` : (words[0] ?? '?').slice(0, 2)
+  const letters =
+    words.length > 1 ? `${words[0]![0]}${words[1]![0]}` : (words[0] ?? '?').slice(0, 2)
   return letters.toUpperCase()
 }
 
@@ -32,7 +33,12 @@ export function AgencyMark({ name, className, inverted, compact }: Props) {
       {compact ? (
         <span className="sr-only">{name}</span>
       ) : (
-        <span className={cn('truncate font-display text-xl font-semibold', inverted ? 'text-white' : 'text-teal')}>
+        <span
+          className={cn(
+            'truncate font-display text-xl font-semibold',
+            inverted ? 'text-white' : 'text-teal',
+          )}
+        >
           {name}
         </span>
       )}

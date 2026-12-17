@@ -27,7 +27,10 @@ export class AppError extends Error {
 }
 
 export class ValidationError extends AppError {
-  constructor(message = 'Please check the highlighted fields.', fieldErrors?: Record<string, string[]>) {
+  constructor(
+    message = 'Please check the highlighted fields.',
+    fieldErrors?: Record<string, string[]>,
+  ) {
     super('VALIDATION', message, 400, fieldErrors)
   }
 }

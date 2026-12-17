@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
-import { useCallback, type ComponentProps, type ReactNode } from 'react'
+import { ChevronDown, Eye, EyeOff } from 'lucide-react'
+import { useCallback, useState, type ComponentProps, type ReactNode } from 'react'
 
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -48,16 +48,68 @@ function FieldShell({ label, name, hint, className, children }: ShellProps) {
 
 const controlClass = 'h-11 bg-white text-base md:text-sm'
 
-type TextFieldProps = { label: ReactNode; name: string; hint?: ReactNode; className?: string } & Omit<
-  ComponentProps<'input'>,
-  'name' | 'id'
->
+type TextFieldProps = {
+  label: ReactNode
+  name: string
+  hint?: ReactNode
+  className?: string
+} & Omit<ComponentProps<'input'>, 'name' | 'id'>
 
 export function TextField({ label, name, hint, className, ...input }: TextFieldProps) {
   return (
     <FieldShell label={label} name={name} hint={hint} className={className}>
       {({ id, invalid, describedBy }) => (
-        <Input id={id} name={name} aria-invalid={invalid} aria-describedby={describedBy} className={controlClass} {...input} />
+        <Input
+          id={id}
+          name={name}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          className={controlClass}
+          {...input}
+        />
+      )}
+    </FieldShell>
+  )
+}
+
+type PasswordFieldProps = {
+  label: ReactNode
+  name: string
+  hint?: ReactNode
+  className?: string
+} & Omit<ComponentProps<'input'>, 'name' | 'id' | 'type'>
+
+/** Password input with a show/hide button (same look as the login form). */
+export function PasswordField({ label, name, hint, className, ...input }: PasswordFieldProps) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <FieldShell label={label} name={name} hint={hint} className={className}>
+      {({ id, invalid, describedBy }) => (
+        <div className="relative">
+          <Input
+            id={id}
+            name={name}
+            type={visible ? 'text' : 'password'}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
+            className={cn(controlClass, 'pr-12')}
+            {...input}
+          />
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-ink"
+            aria-label={visible ? 'Hide password' : 'Show password'}
+            aria-pressed={visible}
+            aria-controls={id}
+          >
+            {visible ? (
+              <EyeOff className="size-5" aria-hidden />
+            ) : (
+              <Eye className="size-5" aria-hidden />
+            )}
+          </button>
+        </div>
       )}
     </FieldShell>
   )
@@ -72,14 +124,35 @@ type TextAreaFieldProps = {
   draftKey?: string
 } & Omit<ComponentProps<'textarea'>, 'name' | 'id'>
 
-export function TextAreaField({ label, name, hint, className, draftKey, ...textarea }: TextAreaFieldProps) {
+export function TextAreaField({
+  label,
+  name,
+  hint,
+  className,
+  draftKey,
+  ...textarea
+}: TextAreaFieldProps) {
   return (
     <FieldShell label={label} name={name} hint={hint} className={className}>
       {({ id, invalid, describedBy }) =>
         draftKey ? (
-          <DraftTextarea id={id} name={name} draftKey={draftKey} aria-invalid={invalid} aria-describedby={describedBy} {...textarea} />
+          <DraftTextarea
+            id={id}
+            name={name}
+            draftKey={draftKey}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
+            {...textarea}
+          />
         ) : (
-          <Textarea id={id} name={name} aria-invalid={invalid} aria-describedby={describedBy} className="min-h-16 bg-white" {...textarea} />
+          <Textarea
+            id={id}
+            name={name}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
+            className="min-h-16 bg-white"
+            {...textarea}
+          />
         )
       }
     </FieldShell>
@@ -90,7 +163,11 @@ export function TextAreaField({ label, name, hint, className, draftKey, ...texta
  * Textarea that never loses typing (steering 01, rule 5): saves to localStorage 800ms after
  * the last keystroke and restores on open. Drafts are cleared when the form saves.
  */
-function DraftTextarea({ draftKey, onChange, ...props }: ComponentProps<'textarea'> & { draftKey: string }) {
+function DraftTextarea({
+  draftKey,
+  onChange,
+  ...props
+}: ComponentProps<'textarea'> & { draftKey: string }) {
   const { registerDraft } = useFormFields()
   const storageKey = `smm:draft:${draftKey}`
 
@@ -144,7 +221,15 @@ type SelectFieldProps = {
 } & Omit<ComponentProps<'select'>, 'name' | 'id'>
 
 /** Native select (best on phones), styled like the other inputs. */
-export function SelectField({ label, name, hint, className, options, placeholder, ...select }: SelectFieldProps) {
+export function SelectField({
+  label,
+  name,
+  hint,
+  className,
+  options,
+  placeholder,
+  ...select
+}: SelectFieldProps) {
   return (
     <FieldShell label={label} name={name} hint={hint} className={className}>
       {({ id, invalid, describedBy }) => (
@@ -167,7 +252,10 @@ export function SelectField({ label, name, hint, className, options, placeholder
               </option>
             ))}
           </select>
-          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <ChevronDown
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
         </div>
       )}
     </FieldShell>
@@ -196,24 +284,43 @@ export function CheckboxGroupField(props: {
               htmlFor={id}
               className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 text-sm has-data-[state=checked]:border-mint has-data-[state=checked]:bg-mint/5"
             >
-              <Checkbox id={id} name={props.name} value={o.value} defaultChecked={props.defaultValues.includes(o.value)} />
+              <Checkbox
+                id={id}
+                name={props.name}
+                value={o.value}
+                defaultChecked={props.defaultValues.includes(o.value)}
+              />
               {o.label}
             </label>
           )
         })}
       </div>
-      {error ? <p className="text-sm text-destructive">{error}</p> : props.hint ? <p className="text-xs text-muted-foreground">{props.hint}</p> : null}
+      {error ? (
+        <p className="text-sm text-destructive">{error}</p>
+      ) : props.hint ? (
+        <p className="text-xs text-muted-foreground">{props.hint}</p>
+      ) : null}
     </fieldset>
   )
 }
 
 /** Single yes/no checkbox (submits "on" when ticked). */
-export function CheckboxField(props: { label: ReactNode; name: string; hint?: ReactNode; defaultChecked?: boolean }) {
+export function CheckboxField(props: {
+  label: ReactNode
+  name: string
+  hint?: ReactNode
+  defaultChecked?: boolean
+}) {
   const { idFor } = useFormFields()
   const id = idFor(props.name)
   return (
     <div className="flex items-start gap-3">
-      <Checkbox id={id} name={props.name} defaultChecked={props.defaultChecked} className="mt-0.5" />
+      <Checkbox
+        id={id}
+        name={props.name}
+        defaultChecked={props.defaultChecked}
+        className="mt-0.5"
+      />
       <div className="grid gap-0.5">
         <Label htmlFor={id} className="text-sm font-medium text-ink">
           {props.label}

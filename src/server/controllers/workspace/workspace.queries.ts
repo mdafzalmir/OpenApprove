@@ -32,7 +32,11 @@ export async function getWorkspaceView(
 ): Promise<WorkspaceViewDTO> {
   const ctx = await requireSessionOrRedirect(path)
   const remembered = (await cookies()).get(COOKIES.selectedClient)?.value ?? null
-  return createContainer(ctx).workspace.getView(toSessionDTO(ctx), requestedClient ?? null, remembered)
+  return createContainer(ctx).workspace.getView(
+    toSessionDTO(ctx),
+    requestedClient ?? null,
+    remembered,
+  )
 }
 
 /** Public agency settings for the login page. Always rendered per request. */

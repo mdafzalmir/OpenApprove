@@ -25,6 +25,7 @@ Modules       src/server/modules/
 ```
 
 ## Rules
+
 1. **Route handlers** (`src/app/**/route.ts`) are thin: call a controller function and return its `Response`. Custom routes live under `/portal-api/*` so they never collide with Payload's `/api/*`.
 2. **Server Actions** return `ActionResult<T>` (`{ ok: true, data } | { ok: false, error: { code, message, fieldErrors? } }`). Never throw to the client.
 3. **Queries** (`*.queries.ts`) start with `import 'server-only'` and return plain serializable DTOs, never raw Payload docs.
@@ -37,9 +38,10 @@ Modules       src/server/modules/
 7. **Audit trail** is written by Payload collection hooks (`afterChange`/`afterDelete`) so `/admin` edits are captured too. Services do not write `activity-updates` directly.
 8. **R2 cleanup**: deleting a `media`/`documents` doc deletes the object (storage plugin). Removing media from a post deletes the orphaned media docs (Posts `afterChange` hook). Failed/aborted direct uploads are deleted immediately by `AssetVaultService.abortUpload`.
 9. **Errors**: services throw typed `AppError` subclasses from `src/server/errors.ts` (`NotFoundError`, `ForbiddenError`, `ValidationError`, `RateLimitError`, `ConflictError`). Controllers map them; unknown errors are logged server-side and returned as a generic message.
-10. **Types**: Payload types are generated into `src/payload-types.ts` (`pnpm generate:types`). DTOs live in `src/server/dto/`.
+10. **Types**: Payload types are generated into `src/payload-types.ts` (`pnpm exec payload generate:types`). DTOs live in `src/server/dto/`.
 11. **Secrets** are decrypted only inside repositories (`ClientRepository.getMetaCredentials`) and never leave the server layer.
 
 ## Naming
+
 - Files: `PascalCase` for classes (`PostRepository.ts`), `kebab-case` for everything else.
 - One class per file. Export factory `createXxx(deps)` when a class is not needed.

@@ -73,7 +73,11 @@ export function AppSidebar() {
                         create && 'pr-9',
                       )}
                     >
-                      <Link href={href} onClick={(e) => stayIfSameUrl(e, href)} aria-current={active ? 'page' : undefined}>
+                      <Link
+                        href={href}
+                        onClick={(e) => stayIfSameUrl(e, href)}
+                        aria-current={active ? 'page' : undefined}
+                      >
                         <span className="relative flex shrink-0">
                           <LinkPendingIcon icon={item.icon} className="size-5" />
                           <NavBadge
@@ -85,7 +89,10 @@ export function AppSidebar() {
                           />
                         </span>
                         <span className={cn('flex-1 truncate', EXPANDED_ONLY)}>{item.label}</span>
-                        <NavBadge count={count} className={cn(EXPANDED_ONLY, active && 'bg-white text-teal')} />
+                        <NavBadge
+                          count={count}
+                          className={cn(EXPANDED_ONLY, active && 'bg-white text-teal')}
+                        />
                       </Link>
                     </SidebarMenuButton>
                     {create ? (
@@ -96,7 +103,9 @@ export function AppSidebar() {
                             showOnHover
                             className={cn(
                               'top-2.5! size-6 w-6 rounded-lg',
-                              active ? 'text-white hover:bg-white/15 hover:text-white' : 'text-sidebar-foreground',
+                              active
+                                ? 'text-white hover:bg-white/15 hover:text-white'
+                                : 'text-sidebar-foreground',
                             )}
                           >
                             <Link href={hrefFor(item.key, create.param)} aria-label={create.label}>
@@ -125,7 +134,9 @@ export function AppSidebar() {
                 className={cn('h-10 gap-3 rounded-xl px-3 text-sidebar-foreground/75', ICON_ONLY)}
               >
                 <LogOut className="size-5" aria-hidden />
-                <span className={cn('truncate', EXPANDED_ONLY)}>Log out · {shell.session.name}</span>
+                <span className={cn('truncate', EXPANDED_ONLY)}>
+                  Log out · {shell.session.name}
+                </span>
               </SidebarMenuButton>
             </form>
           </SidebarMenuItem>

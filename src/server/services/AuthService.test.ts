@@ -5,13 +5,13 @@ import { InvalidCredentialsError } from '@/server/errors'
 import { AuthService, resolveLandingPath, type AuthPort } from './AuthService'
 
 function fakeAuth(outcome: Awaited<ReturnType<AuthPort['login']>>): AuthPort {
-  return { login: vi.fn().mockResolvedValue(outcome), logout: vi.fn(), refresh: vi.fn() }
+  return { login: vi.fn().mockResolvedValue(outcome), logout: vi.fn(), refresh: vi.fn(), hasAnyUser: vi.fn().mockResolvedValue(true), createFirstStaff: vi.fn().mockResolvedValue(false) }
 }
 
 describe('resolveLandingPath', () => {
   it('sends each role to its landing tab by default', () => {
     expect(resolveLandingPath('staff')).toBe('/workspace/overview')
-    expect(resolveLandingPath('client')).toBe('/workspace/approvals')
+    expect(resolveLandingPath('client')).toBe('/workspace/overview')
   })
 
   it('honours a safe workspace path', () => {
@@ -20,7 +20,7 @@ describe('resolveLandingPath', () => {
 
   it('lets only staff continue to /admin', () => {
     expect(resolveLandingPath('staff', '/admin/collections/posts')).toBe('/admin/collections/posts')
-    expect(resolveLandingPath('client', '/admin')).toBe('/workspace/approvals')
+    expect(resolveLandingPath('client', '/admin')).toBe('/workspace/overview')
   })
 
   it('blocks open redirects', () => {
@@ -41,12 +41,14 @@ describe('AuthService.login', () => {
   })
 
   it('maps wrong credentials to a generic message', async () => {
-    await expect(new AuthService(fakeAuth({ kind: 'invalid' })).login('a@b.co', 'x')).rejects.toBeInstanceOf(
-      InvalidCredentialsError,
-    )
+    await expect(
+      new AuthService(fakeAuth({ kind: 'invalid' })).login('a@b.co', 'x'),
+    ).rejects.toBeInstanceOf(InvalidCredentialsError)
   })
 
   it('explains a locked account', async () => {
-    await expect(new AuthService(fakeAuth({ kind: 'locked' })).login('a@b.co', 'x')).rejects.toThrow(/locked/)
+    await expect(
+      new AuthService(fakeAuth({ kind: 'locked' })).login('a@b.co', 'x'),
+    ).rejects.toThrow(/locked/)
   })
 })

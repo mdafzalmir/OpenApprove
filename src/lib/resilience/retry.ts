@@ -19,7 +19,10 @@ const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
  * Runs `fn`, retrying failures with exponential backoff and full jitter.
  * @throws the last error when all attempts fail or `shouldRetry` returns false
  */
-export async function retry<T>(fn: (attempt: number) => Promise<T>, options: RetryOptions = {}): Promise<T> {
+export async function retry<T>(
+  fn: (attempt: number) => Promise<T>,
+  options: RetryOptions = {},
+): Promise<T> {
   const {
     attempts = 3,
     baseDelayMs = 400,

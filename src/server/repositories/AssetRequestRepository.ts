@@ -18,6 +18,8 @@ export interface AssetRequestWriteInput {
   dueDate: string
   instructions: string | null
   status: AssetRequestStatus
+  /** Client may send several files (false: exactly one). */
+  allowMultiple: boolean
 }
 
 export interface AssetRequestListQuery {
@@ -34,6 +36,8 @@ const toDTO = (r: AssetRequest): AssetRequestDTO => ({
   dueDate: toYmd(r.dueDate),
   instructions: r.instructions ?? null,
   status: r.status,
+  // Rows created before the option existed accept several files (the column default).
+  allowMultiple: r.allowMultiple ?? true,
   uploads: populated<Media>(r.uploads?.docs).map(toFileSummary),
 })
 
@@ -62,7 +66,10 @@ export class AssetRequestRepository extends TenantRepository {
     const result = await this.ctx.payload.find({
       collection: 'asset-requests',
       where: this.scope(
-        allOf(searchWhere(['title', 'instructions'], query.search), query.status ? { status: { equals: query.status } } : null),
+        allOf(
+          searchWhere(['title', 'instructions'], query.search),
+          query.status ? { status: { equals: query.status } } : null,
+        ),
         query.clientId,
       ),
       // "Open" sorts after "Fulfilled", so descending puts open requests first.
@@ -76,6 +83,14 @@ export class AssetRequestRepository extends TenantRepository {
     return toPage(result, toDTO)
   }
 
+  /**
+   * One request (without its uploads).
+   * @throws NotFoundError when missing or outside the caller's tenant
+   */
+  async get(id: number): Promise<AssetRequestDTO> {
+    return { ...toDTO(await this.find(id)), uploads: [] }
+  }
+
   /** @throws NotFoundError when missing or outside the caller's tenant */
   async clientIdOf(id: number): Promise<number | null> {
     return relId((await this.find(id)).client)
@@ -83,38 +98,65 @@ export class AssetRequestRepository extends TenantRepository {
 
   async create(input: AssetRequestWriteInput): Promise<void> {
     this.assertClientInScope(input.clientId)
-    await guardPayload(() => this.ctx.payload.create({ collection: 'asset-requests', data: this.toData(input), depth: 0, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.create({
+        collection: 'asset-requests',
+        data: this.toData(input),
+        depth: 0,
+        ...this.localOptions,
+      }),
+    )
   }
 
   async update(id: number, input: AssetRequestWriteInput): Promise<void> {
     await this.find(id)
     await guardPayload(() =>
-      this.ctx.payload.update({ collection: 'asset-requests', id, data: this.toData(input), depth: 0, ...this.localOptions }),
+      this.ctx.payload.update({
+        collection: 'asset-requests',
+        id,
+        data: this.toData(input),
+        depth: 0,
+        ...this.localOptions,
+      }),
     )
   }
 
   async setStatus(id: number, status: AssetRequestStatus): Promise<void> {
     await this.find(id)
     await guardPayload(() =>
-      this.ctx.payload.update({ collection: 'asset-requests', id, data: { status }, depth: 0, ...this.localOptions }),
+      this.ctx.payload.update({
+        collection: 'asset-requests',
+        id,
+        data: { status },
+        depth: 0,
+        ...this.localOptions,
+      }),
     )
   }
 
   /** Uploaded files stay; their link to the request is cleared by the database. */
   async delete(id: number): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'asset-requests', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'asset-requests', id, ...this.localOptions }),
+    )
   }
 
   async deleteByClient(clientId: number): Promise<void> {
     this.assertClientInScope(clientId)
     await guardBulk(() =>
-      this.ctx.payload.delete({ collection: 'asset-requests', where: { client: { equals: clientId } }, ...this.localOptions }),
+      this.ctx.payload.delete({
+        collection: 'asset-requests',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
     )
   }
 
   private async find(id: number): Promise<AssetRequest> {
-    const doc = await this.ctx.payload.findByID({ collection: 'asset-requests', id, depth: 0, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'asset-requests', id, depth: 0, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     this.assertInScope(doc.client)
     return doc
@@ -127,6 +169,7 @@ export class AssetRequestRepository extends TenantRepository {
       dueDate: ymdToIso(input.dueDate),
       instructions: input.instructions,
       status: input.status,
+      allowMultiple: input.allowMultiple,
     }
   }
 }

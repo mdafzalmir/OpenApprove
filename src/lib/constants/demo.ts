@@ -11,9 +11,27 @@ export const DEMO_PASSWORDS = { staff: 'demo-staff-2026', client: 'demo-client-2
 export const DEMO_STAFF = { email: 'staff@example.com', name: 'Sam (Staff)' } as const
 
 export const DEMO_CLIENTS = [
-  { name: 'Acme Cafe', business: 'Specialty coffee', email: 'client.acme@example.com', pkg: 'Foundation', status: 'Active' },
-  { name: 'Bloom Studio', business: 'Florist', email: 'client.bloom@example.com', pkg: 'Elevate', status: 'Active' },
-  { name: 'Northwind Fitness', business: 'Gym', email: 'client.northwind@example.com', pkg: 'Scale', status: 'Onboarding' },
+  {
+    name: 'Acme Cafe',
+    business: 'Specialty coffee',
+    email: 'client.acme@example.com',
+    pkg: 'Foundation',
+    status: 'Active',
+  },
+  {
+    name: 'Bloom Studio',
+    business: 'Florist',
+    email: 'client.bloom@example.com',
+    pkg: 'Elevate',
+    status: 'Active',
+  },
+  {
+    name: 'Northwind Fitness',
+    business: 'Gym',
+    email: 'client.northwind@example.com',
+    pkg: 'Scale',
+    status: 'Onboarding',
+  },
 ] as const
 
 export const DEMO_CLIENT_EMAILS: readonly string[] = DEMO_CLIENTS.map((c) => c.email)

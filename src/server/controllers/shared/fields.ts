@@ -12,10 +12,16 @@ export const zId = z.coerce.number().int().positive().max(2_147_483_647)
 
 /** Id picked in a form; `message` is shown when nothing was picked. */
 export const zPickedId = (message: string) =>
-  z.preprocess((v) => (v === '' || v === undefined || v === null ? undefined : v), z.coerce.number({ error: message }).int().positive(message))
+  z.preprocess(
+    (v) => (v === '' || v === undefined || v === null ? undefined : v),
+    z.coerce.number({ error: message }).int().positive(message),
+  )
 
 /** Optional id: empty string → null. */
-export const zOptionalId = z.preprocess((v) => (v === '' || v === undefined || v === null ? null : v), zId.nullable())
+export const zOptionalId = z.preprocess(
+  (v) => (v === '' || v === undefined || v === null ? null : v),
+  zId.nullable(),
+)
 
 /** Required trimmed text. */
 export const zText = (max: number, label = 'This field') =>
@@ -54,11 +60,17 @@ export const zCheckbox = z.preprocess((v) => v === 'on' || v === 'true' || v ===
 
 /** Whole number in a range; empty → 0. */
 export const zCount = (max: number) =>
-  z.preprocess((v) => (v === '' || v === undefined || v === null ? 0 : v), z.coerce.number().int().min(0).max(max))
+  z.preprocess(
+    (v) => (v === '' || v === undefined || v === null ? 0 : v),
+    z.coerce.number().int().min(0).max(max),
+  )
 
 /** Search text from the URL: trimmed and cut (never rejected). */
 export const zSearch = (max: number) =>
-  z.preprocess((v) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined), z.string().optional())
+  z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined),
+    z.string().optional(),
+  )
 
 /** Page number from the URL; anything invalid → 1. */
 export const zPage = z.preprocess((v) => {
@@ -68,13 +80,19 @@ export const zPage = z.preprocess((v) => {
 
 /** Optional enum from the URL; unknown values are ignored instead of failing. */
 export const zOptionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
-  z.preprocess((v) => (typeof v === 'string' && (values as readonly string[]).includes(v) ? v : undefined), z.enum(values).optional())
+  z.preprocess(
+    (v) => (typeof v === 'string' && (values as readonly string[]).includes(v) ? v : undefined),
+    z.enum(values).optional(),
+  )
 
 /**
  * FormData → plain object for zod. `File` entries are dropped (files never go through actions).
  * @param arrays field names that may repeat (checkbox groups)
  */
-export function formObject(formData: FormData, arrays: readonly string[] = []): Record<string, unknown> {
+export function formObject(
+  formData: FormData,
+  arrays: readonly string[] = [],
+): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [key, value] of formData.entries()) {
     if (typeof value !== 'string' || key.startsWith('$ACTION')) continue

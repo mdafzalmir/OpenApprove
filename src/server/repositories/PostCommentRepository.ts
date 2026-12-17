@@ -42,7 +42,10 @@ export class PostCommentRepository extends TenantRepository {
     const result = await this.ctx.payload.find({
       collection: 'post-comments',
       where: this.scope(
-        allOf(searchWhere(['body'], query.search), query.postId ? { post: { equals: query.postId } } : null),
+        allOf(
+          searchWhere(['body'], query.search),
+          query.postId ? { post: { equals: query.postId } } : null,
+        ),
         query.clientId,
       ),
       sort: '-createdAt',
@@ -71,28 +74,45 @@ export class PostCommentRepository extends TenantRepository {
   /** Adds a comment as the current user. The caller checks the post is in scope. */
   async create(postId: number, body: string): Promise<CommentDTO> {
     const doc = await guardPayload(() =>
-      this.ctx.payload.create({ collection: 'post-comments', data: { post: postId, body }, depth: 1, ...this.localOptions }),
+      this.ctx.payload.create({
+        collection: 'post-comments',
+        data: { post: postId, body },
+        depth: 1,
+        ...this.localOptions,
+      }),
     )
     return toDTO(doc)
   }
 
   async delete(id: number): Promise<void> {
-    const doc = await this.ctx.payload.findByID({ collection: 'post-comments', id, depth: 0, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'post-comments', id, depth: 0, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     this.assertInScope(doc.client)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'post-comments', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'post-comments', id, ...this.localOptions }),
+    )
   }
 
   async deleteByPost(postId: number): Promise<void> {
     await guardBulk(() =>
-      this.ctx.payload.delete({ collection: 'post-comments', where: { post: { equals: postId } }, ...this.localOptions }),
+      this.ctx.payload.delete({
+        collection: 'post-comments',
+        where: { post: { equals: postId } },
+        ...this.localOptions,
+      }),
     )
   }
 
   async deleteByClient(clientId: number): Promise<void> {
     this.assertClientInScope(clientId)
     await guardBulk(() =>
-      this.ctx.payload.delete({ collection: 'post-comments', where: { client: { equals: clientId } }, ...this.localOptions }),
+      this.ctx.payload.delete({
+        collection: 'post-comments',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
     )
   }
 }

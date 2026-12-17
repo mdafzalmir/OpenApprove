@@ -12,7 +12,10 @@ import { assertStaff } from './guards'
  */
 export class PackageService {
   constructor(
-    private readonly packages: Pick<PackageRepository, 'list' | 'count' | 'create' | 'update' | 'delete'>,
+    private readonly packages: Pick<
+      PackageRepository,
+      'list' | 'count' | 'create' | 'update' | 'delete'
+    >,
     private readonly actor: Actor,
   ) {}
 
@@ -25,7 +28,9 @@ export class PackageService {
   async create(input: PackageWriteInput): Promise<number> {
     assertStaff(this.actor)
     if ((await this.packages.count()) >= PACKAGE_LIMITS.max) {
-      throw new ConflictError(`You can have at most ${PACKAGE_LIMITS.max} packages. Edit an existing one instead.`)
+      throw new ConflictError(
+        `You can have at most ${PACKAGE_LIMITS.max} packages. Edit an existing one instead.`,
+      )
     }
     return this.packages.create(input)
   }
@@ -40,7 +45,8 @@ export class PackageService {
     assertStaff(this.actor)
     const all = await this.packages.list()
     const pkg = all.find((p) => p.id === id)
-    if (pkg && all.length <= PACKAGE_LIMITS.min) throw new ConflictError('At least one package must exist.')
+    if (pkg && all.length <= PACKAGE_LIMITS.min)
+      throw new ConflictError('At least one package must exist.')
     if (pkg && pkg.clientCount > 0) {
       throw new ConflictError(
         `${pkg.clientCount} client${pkg.clientCount === 1 ? ' is' : 's are'} on this package. Move them to another package first.`,

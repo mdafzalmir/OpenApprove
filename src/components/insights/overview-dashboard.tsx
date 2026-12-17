@@ -1,13 +1,24 @@
 'use client'
 
-import { BadgeCheck, Building2, CalendarDays, Eye, Inbox, ListChecks, Megaphone, MousePointerClick, Send, Users } from 'lucide-react'
+import {
+  BadgeCheck,
+  Building2,
+  CalendarDays,
+  Eye,
+  Inbox,
+  ListChecks,
+  Megaphone,
+  MousePointerClick,
+  Send,
+  Users,
+} from 'lucide-react'
 import Link from 'next/link'
 
 import { LinkSpinner } from '@/components/common/link-pending'
-import { StatusPill } from '@/components/common/status-pill'
+import { STATUS_CHART_COLOR, StatusPill } from '@/components/common/status-pill'
 import { useWorkspace } from '@/components/shell/workspace-provider'
 import { Progress } from '@/components/ui/progress'
-import { POST_STATUSES, type PostStatus } from '@/lib/constants/content'
+import { POST_STATUSES } from '@/lib/constants/content'
 import { formatDay, formatMonth } from '@/lib/dates'
 import { postHref } from '@/lib/workspace/post-href'
 import type { OverviewDTO } from '@/server/dto'
@@ -15,15 +26,7 @@ import type { OverviewDTO } from '@/server/dto'
 import { ClientBars, Donut, TrendChart } from './charts-lazy'
 import { Kpi, Panel } from './kpi'
 
-const STATUS_COLOR: Record<PostStatus, string> = {
-  Planned: '#c9c1b5',
-  Draft: '#b7c0c0',
-  'In review': '#f59e0b',
-  Approved: 'var(--mint)',
-  'Revision requested': '#fb7185',
-  Scheduled: '#38bdf8',
-  Published: 'var(--teal)',
-}
+const STATUS_COLOR = STATUS_CHART_COLOR
 
 const fmt = new Intl.NumberFormat('en-IN')
 /** "Thu" for a YYYY-MM-DD day. */
@@ -41,9 +44,21 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
     <div className="grid gap-4 nav:gap-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {one ? (
-          <Kpi icon={CalendarDays} label="Content this month" value={k.contentThisMonth} note={`${k.publishedThisMonth} published`} href={hrefFor('calendar')} />
+          <Kpi
+            icon={CalendarDays}
+            label="Content this month"
+            value={k.contentThisMonth}
+            note={`${k.publishedThisMonth} published`}
+            href={hrefFor('calendar')}
+          />
         ) : (
-          <Kpi icon={Building2} label="Active clients" value={k.activeClients} note={`${k.totalClients} in total`} href={hrefFor('clients')} />
+          <Kpi
+            icon={Building2}
+            label="Active clients"
+            value={k.activeClients}
+            note={`${k.totalClients} in total`}
+            href={hrefFor('clients')}
+          />
         )}
         <Kpi
           icon={Eye}
@@ -52,7 +67,13 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
           change={latest?.change.views}
           note={latest ? formatMonth(latest.month) : 'No numbers yet'}
         />
-        <Kpi icon={Users} label="Reach" value={latest?.values.reach ?? 0} change={latest?.change.reach} note={latest ? formatMonth(latest.month) : 'No numbers yet'} />
+        <Kpi
+          icon={Users}
+          label="Reach"
+          value={latest?.values.reach ?? 0}
+          change={latest?.change.reach}
+          note={latest ? formatMonth(latest.month) : 'No numbers yet'}
+        />
         <Kpi
           icon={MousePointerClick}
           label="Engagement"
@@ -63,7 +84,13 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi icon={BadgeCheck} label="Waiting on client" value={k.waitingOnClient} note="Creatives in review" href={hrefFor('approvals')} />
+        <Kpi
+          icon={BadgeCheck}
+          label="Waiting on client"
+          value={k.waitingOnClient}
+          note="Creatives in review"
+          href={hrefFor('approvals')}
+        />
         <Kpi
           icon={Send}
           label="Changes requested"
@@ -72,7 +99,12 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
           note="Need your update"
           href={hrefFor('approvals')}
         />
-        <Kpi icon={Inbox} label="Open file requests" value={k.openRequests} href={hrefFor('files')} />
+        <Kpi
+          icon={Inbox}
+          label="Open file requests"
+          value={k.openRequests}
+          href={hrefFor('files')}
+        />
         <Kpi
           icon={ListChecks}
           label="Open tasks"
@@ -84,7 +116,11 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title="Results over 6 months" description={one ? selectedClient.name : 'All clients added together'} className="lg:col-span-2">
+        <Panel
+          title="Results over 6 months"
+          description={one ? selectedClient.name : 'All clients added together'}
+          className="lg:col-span-2"
+        >
           {latest ? (
             <TrendChart data={data.trend} metrics={['reach', 'views', 'engagement']} />
           ) : (
@@ -96,12 +132,21 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
             <>
               <Donut
                 centerLabel="items"
-                data={POST_STATUSES.map((s) => ({ key: s, label: s, value: data.statusThisMonth[s], color: STATUS_COLOR[s] }))}
+                data={POST_STATUSES.map((s) => ({
+                  key: s,
+                  label: s,
+                  value: data.statusThisMonth[s],
+                  color: STATUS_COLOR[s],
+                }))}
               />
               <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                 {POST_STATUSES.filter((s) => data.statusThisMonth[s] > 0).map((s) => (
                   <li key={s} className="flex items-center gap-1.5">
-                    <span aria-hidden className="size-2 rounded-full" style={{ background: STATUS_COLOR[s] }} />
+                    <span
+                      aria-hidden
+                      className="size-2 rounded-full"
+                      style={{ background: STATUS_COLOR[s] }}
+                    />
                     <span className="flex-1 text-muted-foreground">{s}</span>
                     <span className="tabular-nums">{data.statusThisMonth[s]}</span>
                   </li>
@@ -118,13 +163,18 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
         {one ? (
           <Panel
             title="Package progress"
-            description={data.cycle ? `${data.cycle.packageName} · this 30-day cycle` : 'No package on this client'}
+            description={
+              data.cycle
+                ? `${data.cycle.packageName} · this 30-day cycle`
+                : 'No package on this client'
+            }
             className="lg:col-span-2"
           >
             {data.cycle && data.cycle.types.length > 0 ? (
               <ul className="grid gap-4">
                 {data.cycle.types.map((t) => {
-                  const pct = t.target > 0 ? Math.min(100, Math.round((t.published / t.target) * 100)) : 100
+                  const pct =
+                    t.target > 0 ? Math.min(100, Math.round((t.published / t.target) * 100)) : 100
                   return (
                     <li key={t.type}>
                       <div className="flex items-baseline justify-between text-sm">
@@ -133,7 +183,11 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
                           {t.published} published · {t.planned} planned · {t.target} in package
                         </span>
                       </div>
-                      <Progress value={pct} className="mt-1.5 h-2 bg-line [&>div]:bg-mint [&>div]:transition-[width] [&>div]:duration-500" aria-label={`${t.type}s ${pct}% published`} />
+                      <Progress
+                        value={pct}
+                        className="mt-1.5 h-2 bg-line [&>div]:bg-mint [&>div]:transition-[width] [&>div]:duration-500"
+                        aria-label={`${t.type}s ${pct}% published`}
+                      />
                     </li>
                   )
                 })}
@@ -143,10 +197,20 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
             )}
           </Panel>
         ) : (
-          <Panel title="Clients this month" description="Planned vs published content" className="lg:col-span-2">
+          <Panel
+            title="Clients this month"
+            description="Planned vs published content"
+            className="lg:col-span-2"
+          >
             {data.clients.length > 0 ? (
               <>
-                <ClientBars data={data.clients.map((c) => ({ name: c.name, planned: c.planned, published: c.published }))} />
+                <ClientBars
+                  data={data.clients.map((c) => ({
+                    name: c.name,
+                    planned: c.planned,
+                    published: c.published,
+                  }))}
+                />
                 <table className="mt-4 w-full text-sm">
                   <thead className="text-left text-xs text-muted-foreground">
                     <tr>
@@ -159,7 +223,11 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
                     {data.clients.map((c) => (
                       <tr key={c.clientId} className="border-t border-line">
                         <td className="py-2">
-                          <button type="button" onClick={() => selectClient(c.clientId)} className="font-medium text-teal hover:underline">
+                          <button
+                            type="button"
+                            onClick={() => selectClient(c.clientId)}
+                            className="font-medium text-teal hover:underline"
+                          >
                             {c.name}
                           </button>
                         </td>
@@ -176,7 +244,10 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
           </Panel>
         )}
 
-        <Panel title="Next 7 days" description={`${data.upcoming.length} item${data.upcoming.length === 1 ? '' : 's'}`}>
+        <Panel
+          title="Next 7 days"
+          description={`${data.upcoming.length} item${data.upcoming.length === 1 ? '' : 's'}`}
+        >
           {data.upcoming.length > 0 ? (
             <ul className="grid gap-2">
               {data.upcoming.slice(0, 8).map((p) => (
@@ -186,8 +257,12 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
                     className="flex items-start gap-3 rounded-xl border border-line p-2.5 transition-colors hover:border-mint"
                   >
                     <span className="flex w-11 shrink-0 flex-col items-center rounded-lg bg-paper py-1 leading-tight">
-                      <span className="text-[10px] font-medium text-muted-foreground uppercase">{weekdayShort(p.date)}</span>
-                      <span className="font-display text-lg text-teal tabular-nums">{Number(p.date.slice(8))}</span>
+                      <span className="text-[10px] font-medium text-muted-foreground uppercase">
+                        {weekdayShort(p.date)}
+                      </span>
+                      <span className="font-display text-lg text-teal tabular-nums">
+                        {Number(p.date.slice(8))}
+                      </span>
                     </span>
                     <span className="grid min-w-0 flex-1 gap-1">
                       <span className="truncate text-sm font-medium text-ink" title={p.title}>
@@ -195,7 +270,11 @@ export function OverviewDashboard({ data }: { data: OverviewDTO }) {
                       </span>
                       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <StatusPill status={p.status} className="max-w-full truncate" />
-                        {one ? null : <span className="min-w-0 truncate text-xs text-muted-foreground">{clientName(p.clientId)}</span>}
+                        {one ? null : (
+                          <span className="min-w-0 truncate text-xs text-muted-foreground">
+                            {clientName(p.clientId)}
+                          </span>
+                        )}
                       </span>
                     </span>
                     <LinkSpinner className="mt-1" />

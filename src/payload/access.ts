@@ -11,7 +11,8 @@ import type { Role } from '@/lib/constants/content'
 export function relId(value: unknown): number | null {
   if (typeof value === 'number') return value
   if (typeof value === 'string' && /^\d+$/.test(value)) return Number(value)
-  if (value && typeof value === 'object' && 'id' in value) return relId((value as { id: unknown }).id)
+  if (value && typeof value === 'object' && 'id' in value)
+    return relId((value as { id: unknown }).id)
   return null
 }
 

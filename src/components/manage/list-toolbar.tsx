@@ -52,16 +52,25 @@ export function ListToolbar({
 }) {
   const { go, pending, searchParams } = useParamNavigation()
   const [text, setText] = useState(searchParams.get('q') ?? '')
-  const search = useDebouncedCallback((value: string) => go({ q: value.trim() || null }), TIMING.searchDebounceMs)
+  const search = useDebouncedCallback(
+    (value: string) => go({ q: value.trim() || null }),
+    TIMING.searchDebounceMs,
+  )
 
   return (
     <div className={cn('mb-4 flex flex-wrap items-center gap-2', className)}>
       {searchPlaceholder ? (
         <div className="relative min-w-0 flex-1 basis-56">
           {pending ? (
-            <LoaderCircle aria-hidden className="absolute top-1/2 left-3 size-4 -translate-y-1/2 animate-spin text-mint" />
+            <LoaderCircle
+              aria-hidden
+              className="absolute top-1/2 left-3 size-4 -translate-y-1/2 animate-spin text-mint"
+            />
           ) : (
-            <Search aria-hidden className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              aria-hidden
+              className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
           )}
           <input
             type="search"
@@ -101,7 +110,17 @@ export function ListToolbar({
 }
 
 /** Filter dropdown bound to one search param. Shows a spinner while the filtered list loads. */
-export function FilterSelect({ param, label, allLabel, options }: { param: string; label: string; allLabel: string; options: ReadonlyArray<Option> }) {
+export function FilterSelect({
+  param,
+  label,
+  allLabel,
+  options,
+}: {
+  param: string
+  label: string
+  allLabel: string
+  options: ReadonlyArray<Option>
+}) {
   const { go, pending, searchParams } = useParamNavigation()
   const value = searchParams.get(param) ?? ''
   return (
@@ -123,23 +142,43 @@ export function FilterSelect({ param, label, allLabel, options }: { param: strin
         ))}
       </select>
       {pending ? (
-        <LoaderCircle aria-label="Loading" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-mint" />
+        <LoaderCircle
+          aria-label="Loading"
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-mint"
+        />
       ) : (
-        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <ChevronDown
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
       )}
     </div>
   )
 }
 
 /** Segmented filter ("All · Active · Paused") bound to one search param; the clicked chip spins while loading. */
-export function FilterChips({ param, label, allLabel, options }: { param: string; label: string; allLabel: string; options: ReadonlyArray<Option> }) {
+export function FilterChips({
+  param,
+  label,
+  allLabel,
+  options,
+}: {
+  param: string
+  label: string
+  allLabel: string
+  options: ReadonlyArray<Option>
+}) {
   const { go, pending, searchParams } = useParamNavigation()
   const value = searchParams.get(param) ?? ''
   const [clicked, setClicked] = useState<string | null>(null)
   const all: Option[] = [{ value: '', label: allLabel }, ...options]
 
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-white p-0.5">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-white p-0.5"
+    >
       {all.map((o) => {
         const active = o.value === value
         return (
@@ -155,10 +194,14 @@ export function FilterChips({ param, label, allLabel, options }: { param: string
             }}
             className={cn(
               'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors',
-              active ? 'bg-teal font-medium text-white' : 'text-muted-foreground hover:bg-accent hover:text-ink',
+              active
+                ? 'bg-teal font-medium text-white'
+                : 'text-muted-foreground hover:bg-accent hover:text-ink',
             )}
           >
-            {pending && clicked === o.value ? <LoaderCircle className="size-3.5 animate-spin" aria-label="Loading" /> : null}
+            {pending && clicked === o.value ? (
+              <LoaderCircle className="size-3.5 animate-spin" aria-label="Loading" />
+            ) : null}
             {o.label}
           </button>
         )
@@ -168,7 +211,15 @@ export function FilterChips({ param, label, allLabel, options }: { param: string
 }
 
 /** Previous / next page links that keep the other params. */
-export function Pager({ page, pageCount, className }: { page: number; pageCount: number; className?: string }) {
+export function Pager({
+  page,
+  pageCount,
+  className,
+}: {
+  page: number
+  pageCount: number
+  className?: string
+}) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   if (pageCount <= 1) return null
@@ -183,7 +234,10 @@ export function Pager({ page, pageCount, className }: { page: number; pageCount:
   }
 
   return (
-    <nav aria-label="Pages" className={cn('mt-4 flex items-center justify-between gap-3', className)}>
+    <nav
+      aria-label="Pages"
+      className={cn('mt-4 flex items-center justify-between gap-3', className)}
+    >
       <PageLink href={hrefFor(page - 1)} disabled={page <= 1}>
         <LinkPendingIcon icon={ChevronLeft} className="size-4" /> Previous
       </PageLink>
@@ -197,7 +251,15 @@ export function Pager({ page, pageCount, className }: { page: number; pageCount:
   )
 }
 
-function PageLink({ href, disabled, children }: { href: string; disabled: boolean; children: ReactNode }) {
+function PageLink({
+  href,
+  disabled,
+  children,
+}: {
+  href: string
+  disabled: boolean
+  children: ReactNode
+}) {
   if (disabled) {
     return (
       <Button variant="outline" className="h-10 rounded-lg" disabled>

@@ -6,7 +6,10 @@ const fixed = () => 0 // always the first alphabet letter: "a"
 
 describe('slugifyFileName', () => {
   it('keeps a safe slug and lower-case extension', () => {
-    expect(slugifyFileName('Café Menu (Final).PNG')).toEqual({ slug: 'cafe-menu-final', ext: 'png' })
+    expect(slugifyFileName('Café Menu (Final).PNG')).toEqual({
+      slug: 'cafe-menu-final',
+      ext: 'png',
+    })
     expect(slugifyFileName('.env')).toEqual({ slug: 'env', ext: '' })
     expect(slugifyFileName('***.pdf')).toEqual({ slug: 'file', ext: 'pdf' })
   })

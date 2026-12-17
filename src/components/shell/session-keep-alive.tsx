@@ -13,7 +13,8 @@ export function SessionKeepAlive() {
     const last = Number(window.localStorage.getItem(STORAGE_KEY) ?? 0)
     if (Date.now() - last < SESSION_REFRESH_INTERVAL_MS) return
     void refreshSessionAction().then((result) => {
-      if (result.ok && result.data.refreshed) window.localStorage.setItem(STORAGE_KEY, String(Date.now()))
+      if (result.ok && result.data.refreshed)
+        window.localStorage.setItem(STORAGE_KEY, String(Date.now()))
     })
   }, [])
   return null

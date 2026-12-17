@@ -13,7 +13,9 @@ const servicesFromLines = z.preprocess(
           .map((line) => line.trim())
           .filter(Boolean)
       : [],
-  z.array(z.string().max(120, 'Each service can be at most 120 characters.')).max(20, 'Use at most 20 services.'),
+  z
+    .array(z.string().max(120, 'Each service can be at most 120 characters.'))
+    .max(20, 'Use at most 20 services.'),
 )
 
 const deliverable = zCount(MAX_DELIVERABLE_COUNT)
@@ -30,7 +32,9 @@ const packageFields = {
 }
 
 /** Folds the four counts into the `deliverables` group the repository expects. */
-const groupDeliverables = <T extends { reel: number; post: number; carousel: number; story: number }>({
+const groupDeliverables = <
+  T extends { reel: number; post: number; carousel: number; story: number },
+>({
   reel,
   post,
   carousel,
@@ -40,4 +44,6 @@ const groupDeliverables = <T extends { reel: number; post: number; carousel: num
 
 export const packageSchema = z.object(packageFields).transform(groupDeliverables)
 
-export const updatePackageSchema = z.object({ id: zId, ...packageFields }).transform(groupDeliverables)
+export const updatePackageSchema = z
+  .object({ id: zId, ...packageFields })
+  .transform(groupDeliverables)

@@ -37,9 +37,15 @@ export class ApprovalWorkflowService {
    * @param clientId staff only; client users always get their own client
    */
   async pending(clientId: number | null): Promise<ApprovalItemDTO[]> {
-    const page = await this.ports.posts.list({ clientId: this.actor.role === 'client' ? this.actor.clientId : clientId, statuses: [AWAITING] })
+    const page = await this.ports.posts.list({
+      clientId: this.actor.role === 'client' ? this.actor.clientId : clientId,
+      statuses: [AWAITING],
+    })
     const comments = await this.ports.comments.listForPosts(page.items.map((p) => p.id))
-    return page.items.map((post) => ({ post, comments: comments.filter((c) => c.postId === post.id) }))
+    return page.items.map((post) => ({
+      post,
+      comments: comments.filter((c) => c.postId === post.id),
+    }))
   }
 
   /**

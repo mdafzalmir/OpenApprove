@@ -2,7 +2,10 @@ import type { MetricsDTO, PageDTO } from '@/server/dto'
 import { ConflictError } from '@/server/errors'
 import type { Actor } from '@/server/modules/context'
 import type { ClientRepository } from '@/server/repositories/ClientRepository'
-import type { MetricsWriteInput, MonthlyMetricsRepository } from '@/server/repositories/MonthlyMetricsRepository'
+import type {
+  MetricsWriteInput,
+  MonthlyMetricsRepository,
+} from '@/server/repositories/MonthlyMetricsRepository'
 
 import { assertStaff } from './guards'
 
@@ -16,7 +19,11 @@ export class MetricsService {
     private readonly actor: Actor,
   ) {}
 
-  list(query: { clientId?: number | null; month?: string; page?: number }): Promise<PageDTO<MetricsDTO>> {
+  list(query: {
+    clientId?: number | null
+    month?: string
+    page?: number
+  }): Promise<PageDTO<MetricsDTO>> {
     assertStaff(this.actor)
     return this.ports.metrics.list(query)
   }
@@ -26,7 +33,9 @@ export class MetricsService {
     assertStaff(this.actor)
     await this.ports.clients.get(input.clientId)
     if ((await this.ports.metrics.findId(input.clientId, input.month)) !== null) {
-      throw new ConflictError('This month already has numbers for this client. Edit that row instead.')
+      throw new ConflictError(
+        'This month already has numbers for this client. Edit that row instead.',
+      )
     }
     await this.ports.metrics.create(input)
   }

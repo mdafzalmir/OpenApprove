@@ -16,7 +16,14 @@ export class UserService {
   constructor(
     private readonly users: Pick<
       UserRepository,
-      'list' | 'get' | 'findByEmail' | 'countStaff' | 'create' | 'update' | 'delete' | 'loginsForClients'
+      | 'list'
+      | 'get'
+      | 'findByEmail'
+      | 'countStaff'
+      | 'create'
+      | 'update'
+      | 'delete'
+      | 'loginsForClients'
     >,
     private readonly actor: Actor,
   ) {}
@@ -36,12 +43,24 @@ export class UserService {
    * Adds a staff login. A blank password gets a generated one, returned once.
    * @throws ValidationError when the email is taken
    */
-  async createStaff(input: { name: string | null; email: string; password: string | null }): Promise<CredentialsDTO> {
+  async createStaff(input: {
+    name: string | null
+    email: string
+    password: string | null
+  }): Promise<CredentialsDTO> {
     assertStaff(this.actor)
     const email = input.email.trim().toLowerCase()
-    if (await this.users.findByEmail(email)) throw new ValidationError(EMAIL_TAKEN, { email: [EMAIL_TAKEN] })
+    if (await this.users.findByEmail(email))
+      throw new ValidationError(EMAIL_TAKEN, { email: [EMAIL_TAKEN] })
     const tempPassword = input.password || generateTempPassword()
-    await this.users.create({ email, name: input.name, role: 'staff', clientId: null, password: tempPassword })
+    await this.users.create({
+      email,
+      name: input.name,
+      role: 'staff',
+      clientId: null,
+      password: tempPassword,
+      mustChangePassword: !input.password,
+    })
     return { email, tempPassword }
   }
 
@@ -59,14 +78,15 @@ export class UserService {
     assertStaff(this.actor)
     const user = await this.users.get(id)
     const tempPassword = generateTempPassword()
-    await this.users.update(id, { password: tempPassword })
+    await this.users.update(id, { password: tempPassword, mustChangePassword: true })
     return { email: user.email, tempPassword }
   }
 
   /** @throws ConflictError for your own account or the last staff account */
   async remove(id: number): Promise<void> {
     assertStaff(this.actor)
-    if (id === this.actor.userId) throw new ConflictError("You can't delete your own account while logged in.")
+    if (id === this.actor.userId)
+      throw new ConflictError("You can't delete your own account while logged in.")
     const user = await this.users.get(id)
     if (user.role === 'staff' && (await this.users.countStaff()) <= 1) {
       throw new ConflictError('This is the only staff account. Add another staff login first.')

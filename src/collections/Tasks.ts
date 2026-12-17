@@ -1,4 +1,8 @@
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+} from 'payload'
 
 import { TASK_OWNERS, TASK_STATUSES } from '@/lib/constants/content'
 import { defaultDateYmd, ymdToIso } from '@/lib/dates'
@@ -6,7 +10,8 @@ import { staffOnly, staffOrOwnClient } from '@/payload/access'
 import { logActivity } from '@/payload/hooks/activity'
 
 const stampCompletion: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
-  if (data.status === 'Done' && originalDoc?.status !== 'Done') data.completedAt = new Date().toISOString()
+  if (data.status === 'Done' && originalDoc?.status !== 'Done')
+    data.completedAt = new Date().toISOString()
   if (data.status === 'To do') data.completedAt = null
   return data
 }
@@ -61,7 +66,10 @@ export const Tasks: CollectionConfig = {
           type: 'select',
           required: true,
           defaultValue: 'agency',
-          options: TASK_OWNERS.map((o) => ({ label: o === 'agency' ? 'Agency' : 'Client', value: o })),
+          options: TASK_OWNERS.map((o) => ({
+            label: o === 'agency' ? 'Agency' : 'Client',
+            value: o,
+          })),
         },
       ],
     },

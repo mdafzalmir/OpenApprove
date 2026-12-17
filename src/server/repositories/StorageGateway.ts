@@ -1,6 +1,11 @@
 import 'server-only'
 
-import { DeleteObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import {
+  DeleteObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
 import { PRESIGN_EXPIRES_SECONDS } from '@/lib/constants/uploads'
@@ -15,7 +20,10 @@ function s3(): S3Client {
     region: 'auto',
     endpoint: r2Endpoint(env),
     forcePathStyle: true,
-    credentials: { accessKeyId: env.R2_ACCESS_KEY_ID ?? '', secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? '' },
+    credentials: {
+      accessKeyId: env.R2_ACCESS_KEY_ID ?? '',
+      secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? '',
+    },
     // R2 rejects the SDK's default CRC32 checksums on presigned PUTs.
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',
@@ -23,7 +31,8 @@ function s3(): S3Client {
   return client
 }
 
-const NOT_CONFIGURED = 'File storage is not set up yet. Add the R2 settings (see docs/cloudflare-r2.md) and restart.'
+const NOT_CONFIGURED =
+  'File storage is not set up yet. Add the R2 settings (see docs/cloudflare-r2.md) and restart.'
 
 /**
  * Cloudflare R2 access for direct browser uploads (presign, verify, delete).
@@ -45,8 +54,17 @@ export class StorageGateway {
    * signed, so the browser cannot upload a different type or size than it declared.
    * @throws UnavailableError when R2 is not configured
    */
-  async presignPut(key: string, contentType: string, contentLength: number): Promise<{ url: string; headers: Record<string, string> }> {
-    const command = new PutObjectCommand({ Bucket: this.bucket(), Key: key, ContentType: contentType, ContentLength: contentLength })
+  async presignPut(
+    key: string,
+    contentType: string,
+    contentLength: number,
+  ): Promise<{ url: string; headers: Record<string, string> }> {
+    const command = new PutObjectCommand({
+      Bucket: this.bucket(),
+      Key: key,
+      ContentType: contentType,
+      ContentLength: contentLength,
+    })
     const url = await getSignedUrl(s3(), command, {
       expiresIn: PRESIGN_EXPIRES_SECONDS,
       signableHeaders: new Set(['content-type', 'content-length']),
@@ -60,7 +78,8 @@ export class StorageGateway {
       const res = await s3().send(new HeadObjectCommand({ Bucket: this.bucket(), Key: key }))
       return { size: res.ContentLength ?? 0, contentType: res.ContentType ?? null }
     } catch (error) {
-      const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode
+      const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata
+        ?.httpStatusCode
       if (status === 404) return null
       throw error
     }

@@ -46,8 +46,20 @@ export interface NavItem {
 export const NAV_ITEMS: Record<Role, NavItem[]> = {
   staff: [
     { key: 'overview', label: 'Overview', icon: LayoutDashboard, primary: true },
-    { key: 'clients', label: 'Clients', icon: Building2, primary: true, create: { param: 'client', label: 'Add client' } },
-    { key: 'calendar', label: 'Calendar', icon: CalendarDays, primary: true, create: { param: 'post', label: 'Add content' } },
+    {
+      key: 'clients',
+      label: 'Clients',
+      icon: Building2,
+      primary: true,
+      create: { param: 'client', label: 'Add client' },
+    },
+    {
+      key: 'calendar',
+      label: 'Calendar',
+      icon: CalendarDays,
+      primary: true,
+      create: { param: 'post', label: 'Add content' },
+    },
     {
       key: 'approvals',
       label: 'Approvals',
@@ -64,15 +76,29 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
       primary: false,
       create: { param: 'request', label: 'Create asset request' },
     },
-    { key: 'tasks', label: 'Tasks', icon: ListChecks, primary: false, create: { param: 'task', label: 'Add task' } },
-    { key: 'performance', label: 'Performance', icon: ChartColumn, primary: false, create: { param: 'metrics', label: 'Add month' } },
+    {
+      key: 'tasks',
+      label: 'Tasks',
+      icon: ListChecks,
+      primary: false,
+      create: { param: 'task', label: 'Add task' },
+    },
+    {
+      key: 'performance',
+      label: 'Performance',
+      icon: ChartColumn,
+      primary: false,
+      create: { param: 'metrics', label: 'Add month' },
+    },
     { key: 'settings', label: 'Settings', icon: Settings, primary: false },
   ],
+  // Client landing is Overview: one calm page that says what needs them, then links to each tab.
   client: [
+    { key: 'overview', label: 'Overview', icon: LayoutDashboard, primary: true },
     { key: 'approvals', label: 'Approvals', icon: BadgeCheck, badge: 'approvals', primary: true },
     { key: 'calendar', label: 'Calendar', icon: CalendarDays, primary: true },
     { key: 'requests', label: 'Uploads', icon: Upload, badge: 'requests', primary: true },
-    { key: 'documents', label: 'Documents', icon: FileText, primary: true },
+    { key: 'documents', label: 'Documents', icon: FileText, primary: false },
     { key: 'performance', label: 'Performance', icon: ChartColumn, primary: false },
     { key: 'tasks', label: 'Tasks', icon: ListChecks, primary: false },
   ],

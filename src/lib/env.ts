@@ -12,7 +12,9 @@ const bool = z
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required (Supabase transaction pooler, port 6543)'),
+  DATABASE_URL: z
+    .string()
+    .min(1, 'DATABASE_URL is required (Supabase transaction pooler, port 6543)'),
   DATABASE_MIGRATE_URL: z.string().optional(),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(5),
   PAYLOAD_SECRET: z.string().min(32, 'PAYLOAD_SECRET must be at least 32 characters'),
@@ -53,7 +55,11 @@ export function getEnv(): ServerEnv {
 /** True when every R2 variable is present. */
 export function isR2Configured(env: ServerEnv = getEnv()): boolean {
   return Boolean(
-    env.R2_ACCOUNT_ID && env.R2_BUCKET && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_PUBLIC_URL,
+    env.R2_ACCOUNT_ID &&
+    env.R2_BUCKET &&
+    env.R2_ACCESS_KEY_ID &&
+    env.R2_SECRET_ACCESS_KEY &&
+    env.R2_PUBLIC_URL,
   )
 }
 
@@ -64,5 +70,7 @@ export function r2Endpoint(env: ServerEnv = getEnv()): string {
 
 /** Connection string for the current process: direct URL for migrations/seed, pooler otherwise. */
 export function databaseUrl(env: ServerEnv = getEnv()): string {
-  return env.PAYLOAD_MIGRATING && env.DATABASE_MIGRATE_URL ? env.DATABASE_MIGRATE_URL : env.DATABASE_URL
+  return env.PAYLOAD_MIGRATING && env.DATABASE_MIGRATE_URL
+    ? env.DATABASE_MIGRATE_URL
+    : env.DATABASE_URL
 }

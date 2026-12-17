@@ -40,5 +40,13 @@ export const COOKIES = {
   sidebar: 'sidebar_state',
 } as const
 
+/**
+ * Ready-made message for "Forgot your password?" on the login page (sent on WhatsApp or by
+ * email). It includes the login email so staff can find the client and press Reset password.
+ */
+export function passwordHelpMessage(agencyName: string, email: string): string {
+  return `Hi ${agencyName}, I have forgotten my password for the client portal. Please reset it for me.\n\nMy login email: ${email}`
+}
+
 /** Length of generated temporary passwords for new client logins. */
 export const TEMP_PASSWORD_LENGTH = 12

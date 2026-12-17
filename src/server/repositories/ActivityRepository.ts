@@ -20,7 +20,11 @@ const toDTO = (a: ActivityUpdate): ActivityDTO => ({
 
 /** Audit trail. Written only by collection hooks; read here. */
 export class ActivityRepository extends TenantRepository {
-  async list(query: { clientId?: number | null; search?: string; page?: number }): Promise<PageDTO<ActivityDTO>> {
+  async list(query: {
+    clientId?: number | null
+    search?: string
+    page?: number
+  }): Promise<PageDTO<ActivityDTO>> {
     const result = await this.ctx.payload.find({
       collection: 'activity-updates',
       where: this.scope(searchWhere(['message'], query.search) ?? {}, query.clientId),
@@ -37,7 +41,11 @@ export class ActivityRepository extends TenantRepository {
   async deleteByClient(clientId: number): Promise<void> {
     this.assertClientInScope(clientId)
     await guardBulk(() =>
-      this.ctx.payload.delete({ collection: 'activity-updates', where: { client: { equals: clientId } }, ...this.localOptions }),
+      this.ctx.payload.delete({
+        collection: 'activity-updates',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
     )
   }
 }

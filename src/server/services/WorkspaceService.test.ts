@@ -23,15 +23,32 @@ function ports(visible: ClientOptionDTO[] = clients): WorkspacePorts {
     },
     clients: { listOptions: vi.fn().mockResolvedValue(visible) },
     packages: { listOptions: vi.fn().mockResolvedValue([]) },
-    posts: { countByStatusPerClient: vi.fn().mockResolvedValue(new Map([[1, 2], [2, 1]])) },
+    posts: {
+      countByStatusPerClient: vi.fn().mockResolvedValue(
+        new Map([
+          [1, 2],
+          [2, 1],
+        ]),
+      ),
+    },
     assetRequests: { countOpenPerClient: vi.fn().mockResolvedValue(new Map([[2, 4]])) },
   }
 }
 
 const staff = { userId: 9, role: 'staff' as const, clientId: null }
 const client = { userId: 5, role: 'client' as const, clientId: 2 }
-const staffSession: SessionDTO = { ...staff, name: 'Sam', email: 's@x.co' }
-const clientSession: SessionDTO = { ...client, name: 'Cy', email: 'c@x.co' }
+const staffSession: SessionDTO = {
+  ...staff,
+  name: 'Sam',
+  email: 's@x.co',
+  mustChangePassword: false,
+}
+const clientSession: SessionDTO = {
+  ...client,
+  name: 'Cy',
+  email: 'c@x.co',
+  mustChangePassword: false,
+}
 
 describe('WorkspaceService.getShell', () => {
   it('returns badges per client and in total', async () => {

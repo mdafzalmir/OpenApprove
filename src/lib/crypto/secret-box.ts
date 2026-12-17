@@ -28,7 +28,9 @@ export function parseEncryptionKey(base64Key: string | undefined): Buffer {
 
 /** True when `value` looks like an output of {@link encryptSecret}. */
 export function isEncryptedSecret(value: unknown): value is string {
-  return typeof value === 'string' && value.startsWith(`${VERSION}.`) && value.split('.').length === 4
+  return (
+    typeof value === 'string' && value.startsWith(`${VERSION}.`) && value.split('.').length === 4
+  )
 }
 
 /** Encrypts `plaintext`, binding it to `context`. */
@@ -38,7 +40,9 @@ export function encryptSecret(plaintext: string, key: Buffer, context: string): 
   cipher.setAAD(Buffer.from(context, 'utf8'))
   const ciphertext = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()])
   const tag = cipher.getAuthTag()
-  return [VERSION, iv, tag, ciphertext].map((p) => (typeof p === 'string' ? p : p.toString('base64url'))).join('.')
+  return [VERSION, iv, tag, ciphertext]
+    .map((p) => (typeof p === 'string' ? p : p.toString('base64url')))
+    .join('.')
 }
 
 /**
@@ -51,7 +55,10 @@ export function decryptSecret(payload: string, key: Buffer, context: string): st
   const decipher = createDecipheriv(ALGORITHM, key, Buffer.from(ivB64, 'base64url'))
   decipher.setAAD(Buffer.from(context, 'utf8'))
   decipher.setAuthTag(Buffer.from(tagB64, 'base64url'))
-  return Buffer.concat([decipher.update(Buffer.from(dataB64, 'base64url')), decipher.final()]).toString('utf8')
+  return Buffer.concat([
+    decipher.update(Buffer.from(dataB64, 'base64url')),
+    decipher.final(),
+  ]).toString('utf8')
 }
 
 /** Safe hint for UI, e.g. `••••a1b2`. Never reveals more than the last 4 characters. */

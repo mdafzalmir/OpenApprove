@@ -23,7 +23,10 @@ export async function updateTaskAction(formData: FormData): Promise<ActionResult
 }
 
 /** One-click done / not done. */
-export async function setTaskStatusAction(id: number, status: TaskStatus): Promise<ActionResult<null>> {
+export async function setTaskStatusAction(
+  id: number,
+  status: TaskStatus,
+): Promise<ActionResult<null>> {
   return staffMutation(async (c) => {
     const input = taskStatusSchema.parse({ id, status })
     await c.tasks.setStatus(input.id, input.status)

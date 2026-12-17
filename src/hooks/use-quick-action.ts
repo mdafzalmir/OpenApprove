@@ -28,7 +28,11 @@ export function useQuickAction() {
   }, TIMING.actionThrottleMs)
 
   const run = useCallback(
-    <T>(key: string, action: () => Promise<ActionResult<T>>, success?: string | ((data: T) => void)) => {
+    <T>(
+      key: string,
+      action: () => Promise<ActionResult<T>>,
+      success?: string | ((data: T) => void),
+    ) => {
       throttled(key, async () => {
         const result = await action()
         if (!result.ok) {

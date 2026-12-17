@@ -289,6 +289,10 @@ export interface AssetRequest {
   title: string;
   dueDate: string;
   instructions?: string | null;
+  /**
+   * Untick when you need exactly one file, such as a logo.
+   */
+  allowMultiple?: boolean | null;
   status: 'Open' | 'Fulfilled';
   uploads?: {
     docs?: (number | Media)[];
@@ -312,6 +316,7 @@ export interface User {
    * The client this login belongs to.
    */
   client?: (number | null) | Client;
+  mustChangePassword?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -631,6 +636,7 @@ export interface AssetRequestsSelect<T extends boolean = true> {
   title?: T;
   dueDate?: T;
   instructions?: T;
+  allowMultiple?: T;
   status?: T;
   uploads?: T;
   updatedAt?: T;
@@ -701,6 +707,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
   client?: T;
+  mustChangePassword?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

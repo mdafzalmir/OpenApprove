@@ -20,7 +20,11 @@ const toDTO = (d: Document): DocumentDTO => ({
 
 /** Agency documents shared with a client (download only for clients). */
 export class DocumentRepository extends TenantRepository {
-  async list(query: { clientId?: number | null; search?: string; page?: number }): Promise<PageDTO<DocumentDTO>> {
+  async list(query: {
+    clientId?: number | null
+    search?: string
+    page?: number
+  }): Promise<PageDTO<DocumentDTO>> {
     const result = await this.ctx.payload.find({
       collection: 'documents',
       where: this.scope(searchWhere(['title', 'filename'], query.search) ?? {}, query.clientId),
@@ -55,18 +59,32 @@ export class DocumentRepository extends TenantRepository {
 
   async rename(id: number, title: string): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.update({ collection: 'documents', id, data: { title }, depth: 0, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.update({
+        collection: 'documents',
+        id,
+        data: { title },
+        depth: 0,
+        ...this.localOptions,
+      }),
+    )
   }
 
   async delete(id: number): Promise<void> {
     await this.find(id)
-    await guardPayload(() => this.ctx.payload.delete({ collection: 'documents', id, ...this.localOptions }))
+    await guardPayload(() =>
+      this.ctx.payload.delete({ collection: 'documents', id, ...this.localOptions }),
+    )
   }
 
   async deleteByClient(clientId: number): Promise<void> {
     this.assertClientInScope(clientId)
     await guardBulk(() =>
-      this.ctx.payload.delete({ collection: 'documents', where: { client: { equals: clientId } }, ...this.localOptions }),
+      this.ctx.payload.delete({
+        collection: 'documents',
+        where: { client: { equals: clientId } },
+        ...this.localOptions,
+      }),
     )
   }
 
@@ -80,7 +98,9 @@ export class DocumentRepository extends TenantRepository {
   }
 
   private async find(id: number): Promise<Document> {
-    const doc = await this.ctx.payload.findByID({ collection: 'documents', id, depth: 0, ...this.localOptions }).catch(() => null)
+    const doc = await this.ctx.payload
+      .findByID({ collection: 'documents', id, depth: 0, ...this.localOptions })
+      .catch(() => null)
     if (!doc) throw new NotFoundError()
     this.assertInScope(doc.client)
     return doc

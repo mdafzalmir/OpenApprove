@@ -37,7 +37,10 @@ export async function getFilesTab(clientId: number, raw: RawSearchParams): Promi
   const section = zOptionalEnum(FILE_SECTIONS).parse(param(raw, 'section')) ?? 'requests'
   const { search, page } = listParams(raw)
   const own = (s: FileSection) => (s === section ? { search, page } : { page: 1 })
-  const status = section === 'requests' ? (zOptionalEnum(ASSET_REQUEST_STATUSES).parse(param(raw, 'status')) ?? null) : null
+  const status =
+    section === 'requests'
+      ? (zOptionalEnum(ASSET_REQUEST_STATUSES).parse(param(raw, 'status')) ?? null)
+      : null
 
   const [requests, documents] = await Promise.all([
     container.requests.list({ clientId, ...own('requests'), status: status ?? undefined }),

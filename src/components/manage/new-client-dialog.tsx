@@ -5,9 +5,20 @@ import { useState } from 'react'
 
 import { useWorkspace } from '@/components/shell/workspace-provider'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { useCreateParam } from '@/hooks/use-create-param'
-import { CLIENT_STATUSES, CONTENT_TYPES, DELIVERABLE_KEYS, type Deliverables } from '@/lib/constants/content'
+import {
+  CLIENT_STATUSES,
+  CONTENT_TYPES,
+  DELIVERABLE_KEYS,
+  type Deliverables,
+} from '@/lib/constants/content'
 import { cn } from '@/lib/utils'
 import { onboardClientAction } from '@/server/controllers/clients/clients.actions'
 import type { ClientOnboardedDTO, PackageOptionDTO } from '@/server/dto'
@@ -52,9 +63,12 @@ export function NewClientDialog() {
               <span className="flex size-12 items-center justify-center rounded-2xl bg-mint/15 text-mint">
                 <Check className="size-6" aria-hidden />
               </span>
-              <DialogTitle className="font-display text-2xl text-teal">{done.clientName} is ready</DialogTitle>
+              <DialogTitle className="font-display text-2xl text-teal">
+                {done.clientName} is ready
+              </DialogTitle>
               <DialogDescription>
-                {done.postsCreated} posts are planned for the next 30 days. Copy the login and send it to the client.
+                {done.postsCreated} posts are planned for the next 30 days. Copy the login and send
+                it to the client.
               </DialogDescription>
             </DialogHeader>
             <CredentialsPanel credentials={done} />
@@ -79,7 +93,9 @@ export function NewClientDialog() {
           <>
             <DialogHeader className="text-left">
               <DialogTitle className="font-display text-2xl text-teal">Add client</DialogTitle>
-              <DialogDescription>Their login and a 30-day content calendar are created in one go.</DialogDescription>
+              <DialogDescription>
+                Their login and a 30-day content calendar are created in one go.
+              </DialogDescription>
             </DialogHeader>
             {shell.packages.length === 0 ? (
               <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
@@ -94,13 +110,21 @@ export function NewClientDialog() {
                     <Button type="button" variant="outline" className="h-11" onClick={close}>
                       Cancel
                     </Button>
-                    <SubmitButton pending={pending}>{pending ? 'Creating…' : 'Create client'}</SubmitButton>
+                    <SubmitButton pending={pending}>
+                      {pending ? 'Creating…' : 'Create client'}
+                    </SubmitButton>
                   </div>
                 )}
               >
                 <PackagePicker packages={shell.packages} />
                 <FieldRow>
-                  <TextField label="Client name" name="name" required autoComplete="organization" placeholder="e.g. Acme Cafe" />
+                  <TextField
+                    label="Client name"
+                    name="name"
+                    required
+                    autoComplete="organization"
+                    placeholder="e.g. Acme Cafe"
+                  />
                   <TextField label="Business" name="business" placeholder="e.g. Specialty coffee" />
                 </FieldRow>
                 <FieldRow>
@@ -116,7 +140,14 @@ export function NewClientDialog() {
                   <TextField label="Phone" name="phone" type="tel" inputMode="tel" />
                 </FieldRow>
                 <FieldRow>
-                  <TextField label="Start date" name="startDate" type="date" defaultValue={shell.today} required hint="The calendar starts here." />
+                  <TextField
+                    label="Start date"
+                    name="startDate"
+                    type="date"
+                    defaultValue={shell.today}
+                    required
+                    hint="The calendar starts here."
+                  />
                   <SelectField
                     label="Status"
                     name="status"
@@ -124,7 +155,12 @@ export function NewClientDialog() {
                     options={CLIENT_STATUSES.map((s) => ({ value: s, label: s }))}
                   />
                 </FieldRow>
-                <TextAreaField label="Notes (staff only)" name="notes" rows={1} draftKey="new-client-notes" />
+                <TextAreaField
+                  label="Notes (staff only)"
+                  name="notes"
+                  rows={1}
+                  draftKey="new-client-notes"
+                />
               </ActionForm>
             )}
           </>
@@ -154,7 +190,9 @@ function PackagePicker({ packages }: { packages: PackageOptionDTO[] }) {
               htmlFor={id}
               className={cn(
                 'relative flex cursor-pointer flex-col rounded-xl border bg-white p-3 transition-colors',
-                active ? 'border-mint bg-mint/5 ring-1 ring-mint' : 'border-line hover:border-mint/60',
+                active
+                  ? 'border-mint bg-mint/5 ring-1 ring-mint'
+                  : 'border-line hover:border-mint/60',
               )}
             >
               <input
@@ -167,8 +205,12 @@ function PackagePicker({ packages }: { packages: PackageOptionDTO[] }) {
                 className="sr-only"
               />
               <span className="font-medium text-ink">{p.name}</span>
-              <span className="mt-0.5 text-xs text-muted-foreground">{deliverablesLabel(p.deliverables)}</span>
-              {active ? <Check className="absolute top-3 right-3 size-4 text-mint" aria-hidden /> : null}
+              <span className="mt-0.5 text-xs text-muted-foreground">
+                {deliverablesLabel(p.deliverables)}
+              </span>
+              {active ? (
+                <Check className="absolute top-3 right-3 size-4 text-mint" aria-hidden />
+              ) : null}
             </label>
           )
         })}

@@ -8,7 +8,19 @@ import { ApprovalWorkflowService, type ApprovalPorts } from './ApprovalWorkflowS
 const client = { userId: 9, role: 'client' as const, clientId: 42 }
 
 function post(status: PostDTO['status']): PostDTO {
-  return { id: 1, clientId: 42, title: 'Reel', date: '2026-12-18', type: 'Reel', platforms: ['instagram'], status, caption: null, instructions: null, media: [], links: [] }
+  return {
+    id: 1,
+    clientId: 42,
+    title: 'Reel',
+    date: '2026-12-18',
+    type: 'Reel',
+    platforms: ['instagram'],
+    status,
+    caption: null,
+    instructions: null,
+    media: [],
+    links: [],
+  }
 }
 
 function fakePorts(status: PostDTO['status']): ApprovalPorts {
@@ -20,7 +32,10 @@ function fakePorts(status: PostDTO['status']): ApprovalPorts {
     },
     comments: {
       create: vi.fn().mockResolvedValue({}),
-      listForPosts: vi.fn().mockResolvedValue([{ id: 5, postId: 1 }, { id: 6, postId: 2 }]),
+      listForPosts: vi.fn().mockResolvedValue([
+        { id: 5, postId: 1 },
+        { id: 6, postId: 2 },
+      ]),
     },
   } as unknown as ApprovalPorts
 }
@@ -46,9 +61,14 @@ describe('ApprovalWorkflowService', () => {
     expect(ports.posts.setStatus).toHaveBeenCalledWith(1, 'Revision requested')
   })
 
-  it.each(['Draft', 'Approved', 'Published'] as const)('refuses to change a post that is %s', async (status) => {
-    const ports = fakePorts(status)
-    await expect(new ApprovalWorkflowService(ports, client).approve(1)).rejects.toBeInstanceOf(ConflictError)
-    expect(ports.posts.setStatus).not.toHaveBeenCalled()
-  })
+  it.each(['Draft', 'Approved', 'Published'] as const)(
+    'refuses to change a post that is %s',
+    async (status) => {
+      const ports = fakePorts(status)
+      await expect(new ApprovalWorkflowService(ports, client).approve(1)).rejects.toBeInstanceOf(
+        ConflictError,
+      )
+      expect(ports.posts.setStatus).not.toHaveBeenCalled()
+    },
+  )
 })
