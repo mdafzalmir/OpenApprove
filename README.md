@@ -2,7 +2,7 @@
 
 > A production-ready social media management and client approval system built for agencies and freelance social media managers.
 
-**Staff** manage content calendars, send creatives for approval, request assets, and track performance across multiple clients. **Clients** approve content, upload files, and monitor results—all from their phone.
+**Staff** manage content calendars, send creatives for approval, request assets, and track performance across multiple clients. **Clients** approve content, upload files, and monitor results-all from their phone.
 
 Built by [**Md Afzal Mir**](https://afzl.in) as a full-stack project demonstrating modern web architecture, secure multi-tenant design, and production deployment practices.
 
@@ -10,83 +10,324 @@ Built by [**Md Afzal Mir**](https://afzl.in) as a full-stack project demonstrati
 
 ## 🚀 Tech Stack
 
-- **Frontend:** Next.js 15 (App Router), React Server Components, Tailwind CSS v4
-- **Backend:** Payload CMS 3, TypeScript strict mode, layered architecture
-- **Database:** PostgreSQL 15+ with Drizzle ORM (Supabase-ready)
-- **Storage:** Cloudflare R2 (direct uploads, presigned URLs)
-- **Security:** AES-256-GCM encryption, rate limiting, RBAC, tenant isolation
-- **Deployment:** Netlify (serverless), zero-downtime migrations
-- **Testing:** Vitest for business logic, end-to-end validated
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Frontend
+- **Framework:** Next.js 15 (App Router)
+- **UI Library:** React Server Components
+- **Styling:** Tailwind CSS v4
+- **Components:** shadcn/ui (Radix primitives)
+- **Icons:** Lucide React, React Icons
+
+</td>
+<td width="50%" valign="top">
+
+### Backend
+- **CMS:** Payload CMS 3
+- **Database:** PostgreSQL 15+ (Drizzle ORM)
+- **Storage:** Cloudflare R2
+- **Language:** TypeScript (strict mode)
+- **Architecture:** Layered (Controllers → Services → Repositories)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Security
+- **Encryption:** AES-256-GCM
+- **Auth:** JWT (HTTP-only cookies)
+- **Rate Limiting:** In-memory sliding window
+- **Access Control:** RBAC + tenant isolation
+
+</td>
+<td width="50%" valign="top">
+
+### Deployment
+- **Hosting:** Netlify (serverless)
+- **Database:** Supabase-ready
+- **Migrations:** Zero-downtime
+- **Testing:** Vitest
+
+</td>
+</tr>
+</table>
 
 ## ✨ Key Features
 
-- **One-click client onboarding:** Generate 30-day calendar with smart defaults
-- **Approval workflow:** Visual content review with inline preview (Drive, YouTube, Instagram, Facebook)
-- **Direct-to-R2 uploads:** Browser → R2 (no server proxy), 100MB max, presigned URLs
-- **Multi-tenant by design:** Repository-layer tenant scoping, encrypted secrets per client
-- **Meta Graph API integration:** Automatic performance sync (views, reach, engagement)
-- **Mobile-first UI:** Responsive workspace, bottom navigation, 44px touch targets
-- **Role-based access:** Staff see everything, clients see only their data
-- **PWA-ready:** Installable app, offline-capable service worker (Phase 6)
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 👥 Client Management
+- One-click onboarding with auto-generated 30-day calendar
+- Multi-tenant architecture with repository-layer isolation
+- Encrypted per-client secrets (Meta tokens)
+- Role-based access control (staff/client)
+
+### 📅 Content Planning
+- Visual month/day calendar views
+- Smart defaults (dates, platforms, status)
+- Drag-and-drop scheduling
+- Mixed content types (Reels, Posts, Carousels, Stories)
+
+### ✅ Approval Workflow
+- Submit → Review → Approve/Request Changes
+- Inline media preview (Drive, YouTube, Instagram, Facebook)
+- Comment threads on posts
+- Real-time status updates
+
+</td>
+<td width="50%" valign="top">
+
+### 📤 File Management
+- **Direct R2 uploads:** Browser → Cloudflare (no server proxy)
+- Presigned URLs with 5-min expiry
+- 100MB max file size
+- Asset request system (staff → client)
+- Document sharing with download tracking
+
+### 📊 Performance Tracking
+- Monthly metrics (views, reach, engagement)
+- Meta Graph API integration ready
+- 6-month historical data
+- Visual charts with Recharts
+
+### 📱 Mobile-First
+- Responsive workspace with bottom navigation
+- 44px touch targets (accessibility)
+- PWA-ready (Phase 6)
+- Works on all screen sizes
+
+</td>
+</tr>
+</table>
 
 ## 🏗️ Architecture Highlights
 
-This project demonstrates production-grade patterns I've refined through freelance work and academic research:
+### Layered Backend Architecture
 
-### Layered Backend (Separation of Concerns)
-```
-UI (RSC) → Controllers (validation, rate limits)
-         → Services (business logic, workflows)
-         → Repositories (data access, tenant scoping)
-         → Payload Local API / Drizzle / R2 SDK
+<div align="center">
+
+```mermaid
+graph TD
+    A[UI Layer - React Server Components] --> B[Controllers]
+    B --> C[Services]
+    C --> D[Repositories]
+    D --> E[Data Layer]
 ```
 
-- **Controllers** validate with Zod, enforce rate limits, return `ActionResult<T>`
-- **Services** own cross-collection workflows (approval flow, client onboarding)
-- **Repositories** are the single source of tenant isolation—double enforcement with Payload `access`
+</div>
+
+<table>
+<tr>
+<td width="25%"><strong>🎨 UI Layer</strong></td>
+<td>Server Actions for mutations, Server Components for data fetching</td>
+</tr>
+<tr>
+<td width="25%"><strong>🎛️ Controllers</strong></td>
+<td>Zod validation • Rate limiting • Session resolution • Returns <code>ActionResult&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td width="25%"><strong>⚙️ Services</strong></td>
+<td>Pure business logic • Cross-collection workflows • Framework-agnostic • Testable in isolation</td>
+</tr>
+<tr>
+<td width="25%"><strong>🗄️ Repositories</strong></td>
+<td>Tenant isolation enforcement • Payload Local API • Query scoping by <code>clientId</code></td>
+</tr>
+<tr>
+<td width="25%"><strong>💾 Data Layer</strong></td>
+<td>Payload CMS • PostgreSQL (Drizzle ORM) • Cloudflare R2 (AWS S3 SDK)</td>
+</tr>
+</table>
+
+---
 
 ### Security Model
-- **Secrets:** AES-256-GCM with per-tenant AAD (additional authenticated data)
-- **Sessions:** HTTP-only cookies, 30-day sliding window, automatic refresh
-- **Rate limiting:** In-memory sliding window (login: 5/15min, uploads: 30/min, feedback: 10/min)
-- **Upload safety:** Presigned URLs (5min expiry), MIME allowlist, HEAD verification, CORS origin lock
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+#### 🔐 Encryption
+**Algorithm:** AES-256-GCM  
+**Key Size:** 32 bytes (base64)  
+**IV:** Random 12 bytes  
+**AAD:** Client ID  
+**Format:** `v1.<iv>.<tag>.<ciphertext>`
+
+Prevents ciphertext reuse across tenants
+
+</td>
+<td width="33%" valign="top">
+
+#### 🔑 Sessions
+**Token:** JWT (HTTP-only)  
+**Duration:** 30 days sliding  
+**Refresh:** Auto (once/24h)  
+**SameSite:** Lax  
+**Secure:** Production only
+
+Automatic token refresh while app is active
+
+</td>
+<td width="33%" valign="top">
+
+#### 🚦 Rate Limits
+**Login:** 5 per 15min (IP + email)  
+**Presign:** 30 per 1min (user)  
+**Feedback:** 10 per 1min (user)  
+**Meta Sync:** 1 per 5min (client)
+
+In-memory sliding window implementation
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><strong>🛡️ Upload Security (Click to expand)</strong></summary>
+
+<br>
+
+| Step | Security Measure | Why |
+|------|-----------------|-----|
+| 1. Request | Presigned URL with 5min expiry | Time-bound access |
+| 2. Validation | MIME type allowlist + size check | Prevent malicious files |
+| 3. Upload | Direct browser → R2 (no server proxy) | Faster, reduces server load |
+| 4. CORS | Origin lock to app domain | Prevent unauthorized domains |
+| 5. Verification | HEAD request confirms object exists | Ensure upload succeeded |
+| 6. Finalize | Server creates DB record | Link object to tenant |
+| 7. Cleanup | Delete orphaned objects on abort | No storage waste |
+
+**Max file size:** 100MB  
+**Supported types:** Images (jpg, png, webp, gif) • Videos (mp4, webm) • Documents (pdf, csv)
+
+</details>
+
+---
 
 ### Database Design
-- **Multi-tenant:** Every query filtered by `client` FK, enforced at repository layer
-- **Audit trail:** Collection hooks log all changes (staff edits in `/admin` are captured too)
-- **Migrations:** Payload → Drizzle migrations, forward-only, Supabase-compatible
-- **RLS enabled:** Blocks Supabase's public data API (defense in depth)
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+#### 🏢 Multi-Tenant Isolation
+```
+┌─────────────┐
+│   Request   │
+└──────┬──────┘
+       │
+┌──────▼──────────────────────┐
+│  Payload Access Functions   │  ← First layer
+│  (collection-level RBAC)    │
+└──────┬──────────────────────┘
+       │
+┌──────▼──────────────────────┐
+│  Repository Layer           │  ← Second layer
+│  WHERE client = ctx.client  │
+└──────┬──────────────────────┘
+       │
+┌──────▼──────────────────────┐
+│  PostgreSQL                 │
+└─────────────────────────────┘
+```
+
+**Defense in depth:** Two layers of tenant enforcement
+
+</td>
+<td width="50%" valign="top">
+
+#### 📝 Audit Trail
+Every change is logged automatically:
+
+- **Who:** User ID + role
+- **What:** Collection + operation
+- **When:** ISO timestamp
+- **Changes:** Old value → New value
+
+Captured from:
+- ✅ Workspace UI
+- ✅ `/admin` panel
+- ✅ REST API
+- ✅ GraphQL
+
+Stored in `activity-updates` collection
+
+#### 🔄 Migrations
+- **Source:** Payload collections
+- **Generator:** Drizzle Kit
+- **Direction:** Forward-only
+- **Downtime:** Zero (uses transactions)
+- **RLS:** Enabled (blocks public API)
+
+</td>
+</tr>
+</table>
+
+---
 
 ## 📸 Screenshots
 
-_[Add screenshots here: workspace overview, approval flow, mobile UI, calendar view]_
+<div align="center">
+
+| Login | Dashboard |
+|:-----:|:---------:|
+| ![Login View](public/login.png) | ![Dashboard View](public/dashboard.png) |
+
+| Calendar | Performance |
+|:--------:|:-----------:|
+| ![Calendar View](public/calendar.png) | ![Performance View](public/performance.png) |
+
+</div>
+
+---
 
 ## 💼 Why This Project?
 
-As a final-year student and freelance developer, I built this to:
+<table>
+<tr>
+<td width="50%" valign="top">
 
-1. **Solve a real problem:** Social media agencies coordinate approvals via WhatsApp screenshots—slow, error-prone, unprofessional. This gives them a branded client portal.
-2. **Demonstrate full-stack skills:** Next.js 15 SSR/RSC, Payload CMS internals, PostgreSQL query optimization, Cloudflare Workers ecosystem, cryptography, serverless deployment.
-3. **Show production thinking:** Rate limiting, tenant isolation, encrypted secrets, audit logs, zero-trust upload flow, mobile-first UX, accessibility (WCAG AA), monitoring hooks.
-4. **Open-source contribution:** MIT licensed—agencies can self-host, developers can learn from the codebase.
+### 🎯 Problem Solved
+Social media agencies currently coordinate client approvals via **WhatsApp screenshots**-a process that's slow, error-prone, and unprofessional. OpenApprove provides:
+- ✅ Branded client portal
+- ✅ Visual approval workflow
+- ✅ Centralized file management
+- ✅ Performance tracking
 
-This project represents 200+ hours of design, development, testing, and documentation. Every pattern here is production-validated through my freelance client work.
+</td>
+<td width="50%" valign="top">
 
-## 🔗 Connect
+### 🧑‍💻 Technical Showcase
+This project demonstrates:
+- **Full-stack expertise:** Next.js 15 (RSC), Payload CMS internals, PostgreSQL optimization
+- **Security depth:** Encryption, rate limiting, tenant isolation, zero-trust uploads
+- **Architecture patterns:** Layered backend, repository pattern, service layer
+- **Production mindset:** Audit logs, migrations, monitoring, accessibility
 
-- **Portfolio:** [afzl.in](https://afzl.in)
-- **GitHub:** [@mdafzalmir](https://github.com/mdafzalmir)
-- **LinkedIn:** [linkedin.com/in/mdafzalmir](https://linkedin.com/in/mdafzalmir)
-- **Twitter:** [@mdafzalmir](https://twitter.com/mdafzalmir)
-- **Email:** [work@afzl.in](mailto:work@afzl.in)
+</td>
+</tr>
+<tr>
+<td colspan="2">
 
-💼 **Open to opportunities:** Full-stack roles, contract projects, or collaborations on SaaS/multi-tenant systems.
+### 📊 Project Scope
+- **Development time:** 200+ hours (design, development, testing, documentation)
+- **Code quality:** TypeScript strict mode, ESLint, Vitest tests, full JSDoc coverage
+- **Production-validated:** Patterns refined through freelance client work
+- **Open-source contribution:** AGPL-3.0 licensed-improvements benefit the community
+
+</td>
+</tr>
+</table>
 
 ---
 
----
-
-## 📚 Documentation
+##  Documentation
 
 | Guide                                              | Read it when you want to                              |
 | -------------------------------------------------- | ----------------------------------------------------- |
@@ -101,16 +342,35 @@ This project represents 200+ hours of design, development, testing, and document
 
 ## 🚦 Project Status & Roadmap
 
+**Current Version:** v0.1.0 (Production-Ready Alpha)
+
 | Phase | Features                                                                 | Status      |
 | ----- | ------------------------------------------------------------------------ | ----------- |
 | 1     | Database, admin panel, auth, RBAC, workspace shell                       | ✅ Complete |
-| 2     | Client onboarding (one-click calendar generation), overview dashboard    | ✅ Complete |
-| 3     | Calendar (month/day view), approval workflow, comments                   | 🚧 In Progress |
-| 4     | Direct R2 uploads, asset requests, document sharing, tasks               | 📋 Planned  |
-| 5     | Monthly metrics, Meta Graph sync, performance charts                     | 📋 Planned  |
-| 6     | PWA (installable app), offline mode, polish, telemetry                   | 📋 Planned  |
+| 2     | Client onboarding, auto-generated calendar, overview dashboard           | ✅ Complete |
+| 3     | Calendar (month/day views), approval workflow, comments                  | ✅ Complete |
+| 4     | Direct R2 uploads, asset requests, document sharing, tasks               | ✅ Complete |
+| 5     | Monthly metrics (manual entry), Meta token storage (sync UI pending)     | � 80% Done |
+| 6     | PWA (installable), offline mode, polish, telemetry                       | 📋 Planned  |
 
-Staff manage everything in the workspace (clients, calendar, approvals, files, tasks, performance) via dialogs. The Payload admin at `/admin` is a developer fallback only.
+**Fully Functional:**
+- ✅ Multi-tenant client management with one-click onboarding
+- ✅ 30-day auto-generated content calendar
+- ✅ Complete approval workflow (submit → review → approve/request changes)
+- ✅ Comments system on posts
+- ✅ Direct browser → R2 uploads (presigned URLs, 100MB max)
+- ✅ Asset request system (client uploads)
+- ✅ Document sharing (staff → clients)
+- ✅ Task management (staff & client tasks)
+- ✅ Performance metrics (manual entry + encrypted Meta token storage)
+- ✅ Activity audit log
+- ✅ Mobile-responsive UI with bottom navigation
+
+**In Progress (Phase 5):**
+- 🚧 "Sync Meta Now" button (backend complete, UI integration pending)
+- 🚧 Automatic monthly metric sync from Meta Graph API
+
+Staff can manage everything in the workspace via dialogs and pages. The Payload admin at `/admin` serves as a developer fallback.
 
 ---
 
@@ -320,8 +580,13 @@ Special thanks to the open-source community for inspiration and learning resourc
 
 <div align="center">
 
-**Built with ❤️ by [Md Afzal Mir](https://afzl.in)**
+### Built with ❤️ by [Md Afzal Mir](https://afzl.in)
 
-⭐ Star this repo if you find it useful! | 🐛 [Report bugs](https://github.com/mdafzalmir/openapprove/issues) | 💬 [Request features](https://github.com/mdafzalmir/openapprove/discussions)
+**Connect:** [Portfolio](https://afzl.in) • [GitHub](https://github.com/mdafzalmir) • [LinkedIn](https://linkedin.com/in/mdafzalmir) • [Twitter](https://twitter.com/mdafzalmir) • [Email](mailto:work@afzl.in)
+
+⭐ [Star this repo](https://github.com/mdafzalmir/openapprove) • 🐛 [Report bugs](https://github.com/mdafzalmir/openapprove/issues) • 💬 [Request features](https://github.com/mdafzalmir/openapprove/discussions)
+
+
+*💼 Open to full-stack roles and contract projects*
 
 </div>

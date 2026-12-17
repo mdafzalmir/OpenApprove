@@ -19,7 +19,7 @@
 | Logged out on every restart                      | `PAYLOAD_SECRET` changed. Keep it fixed.                                                                                                            |
 | Saved Meta tokens stopped working                | `ENCRYPTION_KEY` changed. Restore old key or re-enter tokens.                                                                                       |
 | Upload to R2 fails (CORS error)                  | Bucket CORS origin must exactly match browser URL. See [cloudflare-r2.md](cloudflare-r2.md#4-add-the-cors-policy).                                 |
-| Images in `/admin` don't appear in R2            | Missing `R2_*` variable—files saved locally. Set all five `R2_*` vars and restart.                                                                  |
+| Images in `/admin` don't appear in R2            | Missing `R2_*` variable-files saved locally. Set all five `R2_*` vars and restart.                                                                  |
 | Fonts fail during `pnpm build`                   | Build downloads Google Fonts. Check internet connection.                                                                                            |
 | Password must be 10+ characters                  | Requirement changed to 8+. Clear browser cache or use incognito mode. If persists, run `pnpm build` to regenerate client bundle.                   |
 

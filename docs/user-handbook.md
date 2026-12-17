@@ -44,7 +44,7 @@ Hover a sidebar item and press **+** to open its "add" pop-up from anywhere. The
 **With demo data:**
 1. Log in as `staff@example.com` / `demo-staff-2026`
 2. Open **Settings → Remove demo data** when ready
-3. The demo staff login is kept—change its email/password in **Settings**
+3. The demo staff login is kept-change its email/password in **Settings**
 
 ### 2. Configure agency details (3 minutes)
 
@@ -67,7 +67,7 @@ Hover a sidebar item and press **+** to open its "add" pop-up from anywhere. The
 4. Copy the temporary password (shown once)
 5. Send login details via WhatsApp
 
-The client's 30-day calendar is auto-generated. Their password is temporary—they'll set their own on first login.
+The client's 30-day calendar is auto-generated. Their password is temporary-they'll set their own on first login.
 
 ## Daily workflow: staff
 
@@ -88,7 +88,7 @@ The client's 30-day calendar is auto-generated. Their password is temporary—th
 1. **First login:**
    - Yellow bar prompts **Set my password**
    - Enter new password twice → saves and signs out other devices
-   - Forgot password? Use **Forgot your password?** on login—sends WhatsApp message to staff
+   - Forgot password? Use **Forgot your password?** on login-sends WhatsApp message to staff
 
 2. **Dashboard (Overview):**
    - Pending approvals (badge count)
@@ -133,7 +133,7 @@ All configurable in `src/lib/constants/`:
 
 1. Paste: Page ID, Instagram User ID, Page access token
 2. Click **Save**
-3. Token is encrypted—only last 4 digits visible as "Saved token"
+3. Token is encrypted-only last 4 digits visible as "Saved token"
 4. **To replace:** Paste new token
 5. **To remove:** Check "Remove the saved token" → Save
 

@@ -86,7 +86,7 @@ export function DocumentsPanel({
               key: 'size',
               header: 'Size',
               cell: (d) => (
-                <span className="tabular-nums">{d.filesize ? formatBytes(d.filesize) : '—'}</span>
+                <span className="tabular-nums">{d.filesize ? formatBytes(d.filesize) : '-'}</span>
               ),
             },
             {

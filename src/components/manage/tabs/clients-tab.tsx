@@ -39,7 +39,7 @@ export function ClientsTab({ data }: { data: ClientsTabDTO }) {
   // Keep the id, not a copy, so the open dialog shows fresh data after each save.
   const [editingId, setEditingId] = useState<number | null>(null)
   const editing = data.list.items.find((c) => c.id === editingId) ?? null
-  const packageName = (id: number | null) => data.packages.find((p) => p.id === id)?.name ?? '—'
+  const packageName = (id: number | null) => data.packages.find((p) => p.id === id)?.name ?? '-'
 
   const add = <AddButton label="Add client" onClick={() => openNew(true)} />
   const pages = data.list.pageCount > 1

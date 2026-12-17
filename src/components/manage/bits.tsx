@@ -62,14 +62,14 @@ export function Pill({ tone, children }: { tone: keyof typeof TONES; children: R
 export function ClientName({ id }: { id: number | null }) {
   const { shell } = useWorkspace()
   const client = id === null ? undefined : shell.clients.find((c) => c.id === id)
-  return <span className="text-muted-foreground">{client?.name ?? '—'}</span>
+  return <span className="text-muted-foreground">{client?.name ?? '-'}</span>
 }
 
 /** `Thu 17 Dec` for a `YYYY-MM-DD` day, or a dash. */
 export function Day({ ymd, withYear }: { ymd: string; withYear?: boolean }) {
   return (
     <span className="whitespace-nowrap tabular-nums">
-      {ymd && isValidYmd(ymd) ? formatDay(ymd, { withYear }) : '—'}
+      {ymd && isValidYmd(ymd) ? formatDay(ymd, { withYear }) : '-'}
     </span>
   )
 }
@@ -77,7 +77,7 @@ export function Day({ ymd, withYear }: { ymd: string; withYear?: boolean }) {
 /** Short date for an ISO timestamp, in the app's locale style. */
 export function Timestamp({ iso }: { iso: string }) {
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return <span>—</span>
+  if (Number.isNaN(date.getTime())) return <span>-</span>
   return (
     <time dateTime={iso} className="whitespace-nowrap tabular-nums">
       {new Intl.DateTimeFormat('en-GB', {

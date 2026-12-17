@@ -308,7 +308,7 @@ function ActivityPanel({ activity }: { activity: SettingsTabDTO['activity'] }) {
                   {ACTOR_LABEL[a.actorRole]}
                 </Pill>
               ) : (
-                '—'
+                '-'
               ),
           },
           { key: 'when', header: 'When', cell: (a) => <Timestamp iso={a.createdAt} /> },
